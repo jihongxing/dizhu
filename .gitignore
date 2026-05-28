@@ -1,0 +1,44 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.vite/
+.cache/
+
+# Go
+bin/
+coverage.out
+*.test
+*.exe
+
+# Temp
+tmp/
+temp/
+.tmp-edge-profile/
+frontend/design-review-shots/
+frontend/tmp-*.png
+
+# Runtime data
+data/
+storage/
+.gstack/
+.gstack/

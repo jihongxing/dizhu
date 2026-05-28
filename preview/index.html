@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>店主 2.0 HTML5 预览</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">DianZhu 2.0</p>
+        <h1>城市地点共识地图</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost-button is-active" type="button">C 端体验</button>
+        <button class="ghost-button" type="button">店主·Pro 399 元/年</button>
+      </div>
+    </header>
+
+    <main class="preview-grid">
+      <section class="device-stage">
+        <div class="stage-caption">
+          <span>Preview A</span>
+          <strong>地图首页</strong>
+        </div>
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <div class="status-row">
+              <span>9:41</span>
+              <div class="status-cluster">
+                <span class="verify-status-pill" id="verify-status-pill">未到场</span>
+                <span>5G</span>
+              </div>
+            </div>
+
+            <div class="search-row">
+              <label class="search-shell" for="search-input">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5"></circle>
+                  <path d="M16 16L21 21"></path>
+                </svg>
+                <input id="search-input" type="search" placeholder="搜索地点、标签、片区">
+              </label>
+              <button class="round-icon" id="open-filter" type="button" aria-label="打开筛选">
+                <span></span>
+              </button>
+            </div>
+
+            <div class="search-meta">
+              <span id="search-scope">当前在 吃 分类内搜索</span>
+              <button class="text-button" id="clear-search" type="button">清空</button>
+            </div>
+
+            <div class="category-strip" id="category-strip"></div>
+            <div class="state-strip" id="map-state-strip"></div>
+            <div class="quick-filter-strip" id="quick-filter-strip"></div>
+
+            <section class="map-panel">
+              <div class="map-backdrop"></div>
+              <div class="radar-glow"></div>
+              <div class="map-headline">
+                <p id="category-kicker">先从去哪吃切入</p>
+                <h2 id="map-title">真实到场，才有更高权重</h2>
+              </div>
+              <div class="map-status-card">
+                <p class="section-kicker" id="map-state-kicker">当前地图状态</p>
+                <strong id="map-state-name">共识热度</strong>
+                <span id="map-state-note">默认看共识值，帮助用户先判断值不值得去。</span>
+              </div>
+              <div class="map-pins" id="map-pins"></div>
+              <div class="map-legend">
+                <span id="legend-left"><i class="legend-dot live"></i> 当前共识热度</span>
+                <span id="legend-right"><i class="legend-dot visit"></i> 当前选中地点</span>
+              </div>
+            </section>
+
+            <section class="bottom-sheet">
+              <div class="sheet-handle"></div>
+              <div class="sheet-header">
+                <div>
+                  <p class="section-kicker">搜索结果</p>
+                  <h3 id="sheet-title">今晚去哪吃</h3>
+                </div>
+                <div class="location-chip" id="result-count-chip">3 个地点</div>
+              </div>
+              <div class="result-banner" id="result-banner">
+                <span id="result-summary">已按共识值排序</span>
+                <button class="text-button" id="open-filter-inline" type="button">调整筛选</button>
+              </div>
+              <div class="place-list" id="place-list"></div>
+              <div class="empty-state" id="empty-state" hidden>
+                <strong>没有匹配结果</strong>
+                <p>换个标签、片区或放宽筛选试试。</p>
+              </div>
+            </section>
+
+            <button class="primary-fab" id="verify-trigger" type="button">
+              <span class="fab-dot"></span>
+              我在这儿
+            </button>
+
+            <div class="overlay-shell" id="filter-overlay" hidden>
+              <div class="overlay-backdrop" data-close="filter"></div>
+              <section class="overlay-card filter-card">
+                <div class="overlay-head">
+                  <div>
+                    <p class="section-kicker">筛选与排序</p>
+                    <h3>把今天的状态筛出来</h3>
+                  </div>
+                  <button class="icon-button" type="button" data-close="filter" aria-label="关闭筛选">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 6L18 18"></path>
+                      <path d="M18 6L6 18"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="filter-group">
+                  <div class="filter-title-row">
+                    <strong>只看已验证地点</strong>
+                    <button class="toggle-button" id="verified-toggle" type="button" aria-pressed="false">
+                      <span></span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="filter-group">
+                  <strong>距离</strong>
+                  <div class="choice-grid" id="distance-options"></div>
+                </div>
+
+                <div class="filter-group">
+                  <strong>时段</strong>
+                  <div class="choice-grid" id="time-options"></div>
+                </div>
+
+                <div class="filter-group">
+                  <strong>状态</strong>
+                  <div class="choice-grid" id="mood-options"></div>
+                </div>
+
+                <div class="filter-group">
+                  <strong>排序</strong>
+                  <div class="choice-grid" id="sort-options"></div>
+                </div>
+
+                <div class="overlay-actions">
+                  <button class="ghost-button" id="reset-filters" type="button">重置</button>
+                  <button class="solid-button" id="apply-filters" type="button">完成</button>
+                </div>
+              </section>
+            </div>
+
+            <div class="overlay-shell" id="verify-overlay" hidden>
+              <div class="overlay-backdrop"></div>
+              <section class="overlay-card verify-card">
+                <div class="overlay-head">
+                  <div>
+                    <p class="section-kicker">到场验证</p>
+                    <h3 id="verify-title">验证你是否在现场</h3>
+                  </div>
+                  <button class="icon-button" id="close-verify" type="button" aria-label="关闭验证">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 6L18 18"></path>
+                      <path d="M18 6L6 18"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="verify-progress" id="verify-progress">
+                  <span class="progress-step is-active">1</span>
+                  <span class="progress-line"></span>
+                  <span class="progress-step">2</span>
+                  <span class="progress-line"></span>
+                  <span class="progress-step">3</span>
+                </div>
+
+                <div class="verify-hero">
+                  <strong id="verify-place-name">桥下咖啡</strong>
+                  <p id="verify-copy">开启定位后，将校验设备时序、定位状态和你与地点的距离。</p>
+                </div>
+
+                <div class="verify-log" id="verify-log">
+                  <div class="verify-log-item is-pending">
+                    <span></span>
+                    <div>
+                      <strong>定位授权</strong>
+                      <p>等待你允许读取当前位置。</p>
+                    </div>
+                  </div>
+                  <div class="verify-log-item is-pending">
+                    <span></span>
+                    <div>
+                      <strong>设备校验</strong>
+                      <p>检查设备时序与异常定位风险。</p>
+                    </div>
+                  </div>
+                  <div class="verify-log-item is-pending">
+                    <span></span>
+                    <div>
+                      <strong>距离判断</strong>
+                      <p>进入地点 50 米范围内即可解锁高权重附和。</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="verify-result" id="verify-result">到场后可解锁附和、异议、新标签与申请篡位。</div>
+
+                <div class="overlay-actions verify-actions" id="verify-actions">
+                  <button class="ghost-button" id="verify-permission-denied" type="button">拒绝授权</button>
+                  <button class="solid-button" id="verify-start" type="button">授权并开始</button>
+                </div>
+
+                <div class="verify-debug">
+                  <button class="text-button" id="simulate-far" type="button">模拟距离过远</button>
+                  <button class="text-button" id="simulate-risk" type="button">模拟异常定位</button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="device-stage">
+        <div class="stage-caption">
+          <span>Preview B</span>
+          <strong>地点详情</strong>
+        </div>
+        <div class="phone-frame">
+          <div class="phone-screen detail-screen">
+            <div class="detail-hero" id="detail-hero">
+              <div class="hero-overlay">
+                <div class="hero-top">
+                  <button class="icon-button" type="button" aria-label="返回">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M15 18L9 12L15 6"></path>
+                    </svg>
+                  </button>
+                  <button class="icon-button" type="button" aria-label="收藏">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 21L3.8 13.2C1.4 10.8 1.4 6.9 3.8 4.5C6.2 2.2 10.1 2.2 12.5 4.5L12 5L11.5 4.5C9.1 2.2 5.2 2.2 2.8 4.5C0.4 6.9 0.4 10.8 2.8 13.2L12 21Z"></path>
+                    </svg>
+                  </button>
+                </div>
+                <div class="hero-body">
+                  <span class="hero-badge" id="detail-category">吃</span>
+                  <h2 id="detail-name">桥下咖啡</h2>
+                  <p id="detail-guide">午后四点以后最好，前排靠窗位比手冲更值得抢。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-scroll">
+              <section class="detail-section action-panel">
+                <div>
+                  <p class="section-kicker">到场权限</p>
+                  <h3 id="detail-visit-status">未到场，只能远程附和</h3>
+                </div>
+                <div class="action-buttons">
+                  <button class="small-action is-primary" id="support-action" type="button">附和</button>
+                  <button class="small-action" id="dispute-action" type="button">异议</button>
+                  <button class="small-action" id="tag-action" type="button">新标签</button>
+                </div>
+              </section>
+
+              <section class="detail-section consensus-card">
+                <div class="consensus-main">
+                  <p class="section-kicker">当前店主</p>
+                  <div class="owner-row">
+                    <div class="owner-avatar" id="owner-avatar">Z</div>
+                    <div>
+                      <strong id="owner-name">周三下午</strong>
+                      <p id="owner-note">连续 12 次到场附和，当前定义权最高</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="consensus-score">
+                  <span>共识值</span>
+                  <strong id="consensus-score">92</strong>
+                </div>
+              </section>
+
+              <section class="detail-section">
+                <div class="detail-section-head">
+                  <div>
+                    <p class="section-kicker">原子标签</p>
+                    <h3 id="tag-template-title">场 / 物 / 人</h3>
+                  </div>
+                  <button class="outline-button" type="button">申请篡位</button>
+                </div>
+                <div class="tag-columns" id="tag-columns"></div>
+              </section>
+
+              <section class="detail-section data-grid">
+                <article>
+                  <p class="section-kicker">到场附和</p>
+                  <strong id="visit-count">438</strong>
+                </article>
+                <article>
+                  <p class="section-kicker">异议比例</p>
+                  <strong id="debate-rate">9%</strong>
+                </article>
+                <article>
+                  <p class="section-kicker">最佳时段</p>
+                  <strong id="best-time">16:30</strong>
+                </article>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pro-stage">
+        <div class="stage-caption">
+          <span>Preview C</span>
+          <strong>店主·Pro</strong>
+        </div>
+        <div class="pro-shell">
+          <div class="pro-sidebar">
+            <div>
+              <p class="eyebrow">店主·Pro</p>
+              <h2>轻量经营，不碰共识权重</h2>
+            </div>
+            <nav class="pro-nav">
+              <button class="pro-nav-item is-active" type="button">主页管理</button>
+              <button class="pro-nav-item" type="button">营业状态</button>
+              <button class="pro-nav-item" type="button">活动与路书</button>
+              <button class="pro-nav-item" type="button">私域入口</button>
+            </nav>
+            <div class="pricing-card">
+              <p class="section-kicker">正式口径</p>
+              <strong>399 元 / 年</strong>
+              <span>卖工具，不卖排名</span>
+            </div>
+          </div>
+
+          <div class="pro-main">
+            <section class="pro-hero">
+              <div>
+                <p class="section-kicker">地点主页</p>
+                <h3 id="pro-place-name">桥下咖啡</h3>
+                <p id="pro-summary">把最该被看见的信息留在主页，把定义权留给真实到场用户。</p>
+              </div>
+              <div class="status-badge">
+                <span class="status-dot"></span>
+                今日正常营业
+              </div>
+            </section>
+
+            <section class="pro-panels">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="section-kicker">可编辑</p>
+                    <h4>基础信息</h4>
+                  </div>
+                  <button class="outline-button" type="button">同步主页</button>
+                </div>
+                <ul class="info-list">
+                  <li><span>营业状态</span><strong>11:00 - 22:30</strong></li>
+                  <li><span>本周主推</span><strong id="pro-highlight">冰滴拼巴斯克</strong></li>
+                  <li><span>私域入口</span><strong>公众号 / 小程序 / 微信群</strong></li>
+                </ul>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="section-kicker">不可编辑</p>
+                    <h4>共识区</h4>
+                  </div>
+                  <span class="lock-chip">用户共识层</span>
+                </div>
+                <ul class="consensus-list">
+                  <li>当前店主：<strong id="pro-owner-name">周三下午</strong></li>
+                  <li>高频标签：<strong id="pro-tags">#窗边久坐 #手冲极稳 #不催人</strong></li>
+                  <li>最新一句话：<strong id="pro-quote">四点以后再来，整家店才醒。</strong></li>
+                </ul>
+              </article>
+            </section>
+
+            <section class="timeline-panel">
+              <div class="panel-head">
+                <div>
+                  <p class="section-kicker">商业化节奏</p>
+                  <h4>先口碑，后工具</h4>
+                </div>
+                <span class="timeline-note">商业化偏后置</span>
+              </div>
+              <div class="timeline">
+                <div class="timeline-item is-active">
+                  <span>01</span>
+                  <div>
+                    <strong>冷启动期</strong>
+                    <p>先打穿去哪吃，沉淀种子共识与圈层口碑。</p>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <span>02</span>
+                  <div>
+                    <strong>扩品类期</strong>
+                    <p>逐步扩到去哪躺、去哪拍，再进入去哪玩。</p>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <span>03</span>
+                  <div>
+                    <strong>商业化期</strong>
+                    <p>上线 Pro 工具与 C 端订阅，不改动自然共识规则。</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -146,6 +146,8 @@ type Region struct {
 	RegionType         RegionType `json:"region_type"`
 	Description        string     `json:"description"`
 	FoodCultureSummary string     `json:"food_culture_summary"`
+	CenterLat          float64    `json:"center_lat"`
+	CenterLng          float64    `json:"center_lng"`
 }
 
 type FoodItem struct {

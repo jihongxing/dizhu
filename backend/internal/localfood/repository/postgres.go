@@ -22,7 +22,7 @@ func NewPostgresRepository(pool *pgxpool.Pool) *PostgresRepository {
 
 func (r *PostgresRepository) ListRegions() []localfood.Region {
 	rows, err := r.pool.Query(context.Background(), `
-		SELECT id, name, parent_region_id, region_type, description, food_culture_summary
+		SELECT id, name, parent_region_id, region_type, description, food_culture_summary, center_lat, center_lng
 		FROM local_food_regions
 		ORDER BY id
 	`)
@@ -42,7 +42,7 @@ func (r *PostgresRepository) ListRegions() []localfood.Region {
 
 func (r *PostgresRepository) FindRegion(regionID int64) (localfood.Region, bool) {
 	row := r.pool.QueryRow(context.Background(), `
-		SELECT id, name, parent_region_id, region_type, description, food_culture_summary
+		SELECT id, name, parent_region_id, region_type, description, food_culture_summary, center_lat, center_lng
 		FROM local_food_regions
 		WHERE id = $1
 	`, regionID)
@@ -281,7 +281,7 @@ func (r *PostgresRepository) Search(query string) []SearchResult {
 	}
 
 	regions, err := r.pool.Query(context.Background(), `
-		SELECT id, name, parent_region_id, region_type, description, food_culture_summary
+		SELECT id, name, parent_region_id, region_type, description, food_culture_summary, center_lat, center_lng
 		FROM local_food_regions
 		WHERE LOWER(name) LIKE $1 OR LOWER(food_culture_summary) LIKE $1
 		ORDER BY id
@@ -668,7 +668,7 @@ func scanRegion(row rowScanner) (localfood.Region, bool) {
 	var item localfood.Region
 	var regionType string
 	if err := row.Scan(&item.ID, &item.Name, &item.ParentRegionID, &regionType,
-		&item.Description, &item.FoodCultureSummary); err != nil {
+		&item.Description, &item.FoodCultureSummary, &item.CenterLat, &item.CenterLng); err != nil {
 		return localfood.Region{}, false
 	}
 	item.RegionType = localfood.RegionType(regionType)

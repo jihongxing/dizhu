@@ -7,6 +7,10 @@ export type GeoPoint = {
 
 const STORAGE_KEY = "lf_user_geo";
 
+// Beyond this distance from the nearest covered city, we stop recommending
+// and tell the user there's no nearby coverage.
+const NEAR_THRESHOLD_M = 80_000;
+
 const userPosition = ref<GeoPoint | null>(loadStored());
 const locating = ref(false);
 const denied = ref(false);
@@ -90,12 +94,58 @@ export function useGeolocation() {
     return meters === null ? null : formatDistance(meters);
   }
 
+  // Sort regions by distance from the user's current position (nearest first)
+  // and flag whether the closest one is within reasonable coverage range.
+  function rankRegionsByDistance<
+    T extends { center_lat: number; center_lng: number }
+  >(
+    regions: T[]
+  ): {
+    ranked: T[];
+    nearest: T | null;
+    nearestMeters: number | null;
+    withinCoverage: boolean;
+  } {
+    if (!userPosition.value) {
+      return {
+        ranked: regions,
+        nearest: null,
+        nearestMeters: null,
+        withinCoverage: false
+      };
+    }
+    const withDistance = regions.map((region) => ({
+      region,
+      meters: distanceTo({ lat: region.center_lat, lng: region.center_lng })
+    }));
+    withDistance.sort((a, b) => {
+      if (a.meters === null) {
+        return 1;
+      }
+      if (b.meters === null) {
+        return -1;
+      }
+      return a.meters - b.meters;
+    });
+    const ranked = withDistance.map((entry) => entry.region);
+    const nearestEntry = withDistance[0];
+    const nearestMeters = nearestEntry?.meters ?? null;
+    return {
+      ranked,
+      nearest: nearestMeters === null ? null : nearestEntry.region,
+      nearestMeters,
+      withinCoverage:
+        nearestMeters !== null && nearestMeters <= NEAR_THRESHOLD_M
+    };
+  }
+
   return {
     userPosition,
     locating,
     denied,
     requestLocation,
     distanceTo,
-    distanceLabel
+    distanceLabel,
+    rankRegionsByDistance
   };
 }

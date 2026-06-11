@@ -1,11 +1,13 @@
 package dto
 
 type RegionItem struct {
-	ID                 int64  `json:"id"`
-	Name               string `json:"name"`
-	RegionType         string `json:"region_type"`
-	Description        string `json:"description"`
-	FoodCultureSummary string `json:"food_culture_summary"`
+	ID                 int64   `json:"id"`
+	Name               string  `json:"name"`
+	RegionType         string  `json:"region_type"`
+	Description        string  `json:"description"`
+	FoodCultureSummary string  `json:"food_culture_summary"`
+	CenterLat          float64 `json:"center_lat"`
+	CenterLng          float64 `json:"center_lng"`
 }
 
 type RegionListResponse struct {

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
+import { useGeolocation } from "@/features/local-food/useGeolocation";
 import {
   createEvidence,
   listFoodShops,
@@ -64,6 +65,24 @@ const canSubmit = computed(
 const selectedRegionName = computed(
   () => regions.value.find((r) => r.id === regionId.value)?.name ?? "苏州"
 );
+
+const { distanceLabel, locating, denied, requestLocation, userPosition, rankRegionsByDistance } =
+  useGeolocation();
+
+const rankedRegions = computed(() => rankRegionsByDistance(regions.value));
+
+const nearestRegionId = computed(() => rankedRegions.value.nearest?.id ?? null);
+
+function openCityPicker() {
+  showCityPicker.value = !showCityPicker.value;
+  if (showCityPicker.value && !userPosition.value && !locating.value) {
+    requestLocation();
+  }
+}
+
+function regionDistanceLabel(region: RegionItem): string | null {
+  return distanceLabel({ lat: region.center_lat, lng: region.center_lng });
+}
 
 const statusOptions: Array<{
   value: CreateEvidenceRequest["status_observed"];
@@ -225,22 +244,47 @@ onMounted(() => {
 
       <label class="lf-field">
         <span>城市</span>
-        <button class="lf-field-trigger" type="button" @click="showCityPicker = !showCityPicker">
+        <button class="lf-field-trigger" type="button" @click="openCityPicker">
           <span>{{ selectedRegionName }}</span>
           <AppIcon name="chevron-down" :size="14" />
         </button>
       </label>
 
       <div v-if="showCityPicker" class="lf-city-picker lf-city-picker--inline">
+        <p v-if="locating" class="lf-muted-line">正在定位，稍后为你推荐最近城市…</p>
+        <p v-else-if="denied" class="lf-muted-line">
+          定位被拒，开启系统定位后可推荐离你最近的城市。
+        </p>
+        <p
+          v-else-if="userPosition && !rankedRegions.withinCoverage"
+          class="lf-muted-line"
+        >
+          你附近暂无覆盖城市，先手选一个看看。
+        </p>
         <button
-          v-for="item in regions"
+          v-for="item in rankedRegions.ranked"
           :key="item.id"
           class="lf-city-option"
           :class="{ 'is-active': item.id === regionId }"
           type="button"
           @click="switchCity(item.id)"
         >
-          <strong>{{ item.name }}</strong>
+          <div class="lf-city-option__head">
+            <strong>{{ item.name }}</strong>
+            <span
+              v-if="item.id === nearestRegionId && rankedRegions.withinCoverage"
+              class="lf-nearest-badge"
+            >
+              <AppIcon name="locate" :size="12" />
+              离你最近 {{ regionDistanceLabel(item) }}
+            </span>
+            <span
+              v-else-if="userPosition && regionDistanceLabel(item)"
+              class="lf-city-option__distance"
+            >
+              {{ regionDistanceLabel(item) }}
+            </span>
+          </div>
           <span>{{ item.description }}</span>
         </button>
       </div>

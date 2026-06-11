@@ -46,16 +46,18 @@ func seedLocalFood(ctx context.Context, pool *pgxpool.Pool, catalog localfood.Ca
 	for _, item := range catalog.Regions {
 		if _, err := pool.Exec(ctx, `
 			INSERT INTO local_food_regions (
-			  id, name, parent_region_id, region_type, description, food_culture_summary
-			) VALUES ($1, $2, $3, $4, $5, $6)
+			  id, name, parent_region_id, region_type, description, food_culture_summary, center_lat, center_lng
+			) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 			ON CONFLICT (id) DO UPDATE SET
 			  name = EXCLUDED.name,
 			  parent_region_id = EXCLUDED.parent_region_id,
 			  region_type = EXCLUDED.region_type,
 			  description = EXCLUDED.description,
-			  food_culture_summary = EXCLUDED.food_culture_summary
+			  food_culture_summary = EXCLUDED.food_culture_summary,
+			  center_lat = EXCLUDED.center_lat,
+			  center_lng = EXCLUDED.center_lng
 		`, item.ID, item.Name, item.ParentRegionID, string(item.RegionType),
-			item.Description, item.FoodCultureSummary); err != nil {
+			item.Description, item.FoodCultureSummary, item.CenterLat, item.CenterLng); err != nil {
 			return fmt.Errorf("region %d: %w", item.ID, err)
 		}
 	}

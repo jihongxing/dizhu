@@ -4,6 +4,8 @@ export type RegionItem = {
   region_type: string;
   description: string;
   food_culture_summary: string;
+  center_lat: number;
+  center_lng: number;
 };
 
 export type RegionListResponse = {

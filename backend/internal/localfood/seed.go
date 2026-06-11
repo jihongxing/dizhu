@@ -16,6 +16,8 @@ func DefaultCatalog() Catalog {
 			RegionType:         RegionTypeCity,
 			Description:        "江南时令风味密集、老店和面馆文化稳定的第一站候选城市。",
 			FoodCultureSummary: "苏州适合验证时令特色、传统面点、糕团和本地人复访型老店。",
+			CenterLat:          31.2989,
+			CenterLng:          120.5853,
 		},
 		{
 			ID:                 310000,
@@ -23,6 +25,8 @@ func DefaultCatalog() Catalog {
 			RegionType:         RegionTypeCity,
 			Description:        "海派饮食融合地，本帮菜、老字号和社区小吃并存。",
 			FoodCultureSummary: "上海适合验证本帮菜、生煎、小笼、老字号和社区口碑店。",
+			CenterLat:          31.2304,
+			CenterLng:          121.4737,
 		},
 		{
 			ID:                 330100,
@@ -30,6 +34,8 @@ func DefaultCatalog() Catalog {
 			RegionType:         RegionTypeCity,
 			Description:        "江南湖鲜与山珍结合，四季食材轮换分明。",
 			FoodCultureSummary: "杭州适合验证春笋秋蟹、龙井入菜和景区周边餐饮真实性。",
+			CenterLat:          30.2741,
+			CenterLng:          120.1551,
 		},
 	}
 

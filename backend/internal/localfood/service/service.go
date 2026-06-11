@@ -793,6 +793,8 @@ func toRegionItem(region localfood.Region) dto.RegionItem {
 		RegionType:         string(region.RegionType),
 		Description:        region.Description,
 		FoodCultureSummary: region.FoodCultureSummary,
+		CenterLat:          region.CenterLat,
+		CenterLng:          region.CenterLng,
 	}
 }
 

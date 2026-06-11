@@ -3,6 +3,7 @@ import { computed, watch } from "vue";
 import { RouterLink, RouterView, useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import AppIcon, { type IconName } from "@/components/AppIcon.vue";
+import InstallPromptBanner from "@/components/InstallPromptBanner.vue";
 import { useAppStore } from "@/store/app";
 
 const route = useRoute();
@@ -91,6 +92,8 @@ const showPrimaryNav = computed(() =>
       <main class="app-main">
         <RouterView />
       </main>
+
+      <InstallPromptBanner />
 
       <nav v-if="showPrimaryNav" class="tabbar" aria-label="Primary">
         <RouterLink

@@ -77,6 +77,26 @@ function signatureLabel(value: string) {
   return labels[value] ?? value;
 }
 
+function shopTypeLabel(value: string) {
+  const labels: Record<string, string> = {
+    noodle_shop: "面馆",
+    street_stall: "街边摊",
+    pastry_shop: "糕点店",
+    local_restaurant: "本地餐馆",
+    snack_shop: "小吃店"
+  };
+  return labels[value] ?? "本地小店";
+}
+
+function touristRiskLabel(value: string) {
+  const labels: Record<string, string> = {
+    low: "较低，本地人为主",
+    medium: "中等，本地外地都有",
+    high: "较高，游客偏多"
+  };
+  return labels[value] ?? "待确认";
+}
+
 function relativeTime(value?: string) {
   if (!value) {
     return "待确认";
@@ -85,6 +105,22 @@ function relativeTime(value?: string) {
   const diff = Date.now() - date.getTime();
   const hours = Math.max(1, Math.round(diff / 1000 / 60 / 60));
   return hours < 24 ? `${hours} 小时前` : `${Math.round(hours / 24)} 天前`;
+}
+
+function expiryLabel(value?: string) {
+  if (!value) {
+    return "待确认";
+  }
+  const date = new Date(value);
+  const days = Math.round((date.getTime() - Date.now()) / 1000 / 60 / 60 / 24);
+  const dateText = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+  if (days < 0) {
+    return `已到期 · ${dateText}`;
+  }
+  if (days === 0) {
+    return `今日到期 · ${dateText}`;
+  }
+  return `还有 ${days} 天 · ${dateText}`;
 }
 
 async function loadShop() {
@@ -416,19 +452,19 @@ watch(
           </div>
           <div>
             <span>游客化风险</span>
-            <strong>{{ shop.tourist_risk_level }}</strong>
+            <strong>{{ touristRiskLabel(shop.tourist_risk_level) }}</strong>
           </div>
           <div>
             <span>店铺类型</span>
-            <strong>{{ shop.shop_type }}</strong>
+            <strong>{{ shopTypeLabel(shop.shop_type) }}</strong>
           </div>
           <div>
             <span>最近确认</span>
             <strong>{{ relativeTime(shop.last_verified_at) }}</strong>
           </div>
           <div v-if="shop.certification_status === 'certified' && shop.certified_until">
-            <span>认证有效期</span>
-            <strong>{{ relativeTime(shop.certified_until) }}</strong>
+            <span>认证到期</span>
+            <strong>{{ expiryLabel(shop.certified_until) }}</strong>
           </div>
         </div>
       </section>

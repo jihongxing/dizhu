@@ -8,7 +8,16 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "pwa-192x192.svg", "pwa-512x512.svg"],
+      includeAssets: [
+        "favicon.svg",
+        "pwa-192x192.png",
+        "pwa-512x512.png",
+        "pwa-maskable-512x512.png"
+      ],
+      devOptions: {
+        enabled: true,
+        type: "module"
+      },
       manifest: {
         name: "店主 DianZhu 本地特色食物",
         short_name: "店主",
@@ -21,16 +30,22 @@ export default defineConfig({
         lang: "zh-CN",
         icons: [
           {
-            src: "/pwa-192x192.svg",
+            src: "/pwa-192x192.png",
             sizes: "192x192",
-            type: "image/svg+xml",
+            type: "image/png",
             purpose: "any"
           },
           {
-            src: "/pwa-512x512.svg",
+            src: "/pwa-512x512.png",
             sizes: "512x512",
-            type: "image/svg+xml",
-            purpose: "any maskable"
+            type: "image/png",
+            purpose: "any"
+          },
+          {
+            src: "/pwa-maskable-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable"
           }
         ]
       }

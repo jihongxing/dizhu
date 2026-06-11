@@ -27,6 +27,7 @@ const saving = ref(false);
 const error = ref<string | null>(null);
 const success = ref<string | null>(null);
 const selectedLocale = ref(appStore.locale);
+const proximityVerify = ref(true);
 
 const localeOptions = SUPPORTED_LOCALES;
 
@@ -62,49 +63,53 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section class="settings-screen">
-    <div class="settings-screen__topbar">
-      <RouterLink
-        to="/profile"
-        class="search-screen__icon"
-        aria-label="返回"
-      >
+  <section class="lf-page">
+    <header class="lf-detail-topbar">
+      <RouterLink class="lf-icon-button" to="/profile" aria-label="返回">
         <AppIcon name="arrow-left" :size="18" />
       </RouterLink>
-      <h2>偏好设置</h2>
-      <span></span>
-    </div>
-
-    <article class="settings-account-card">
-      <div class="settings-account-card__avatar">
-        {{ profile?.nickname?.slice(0, 1) || "U" }}
+      <div>
+        <p class="lf-kicker">我的本地食物</p>
+        <h1>偏好设置</h1>
       </div>
-      <div class="settings-account-card__body">
-        <strong>{{ profile?.nickname || "User" }}</strong>
-        <p>Standard</p>
-        <small>Verified</small>
+      <span class="lf-icon-button" aria-hidden="true"></span>
+    </header>
+
+    <section class="lf-detail-hero">
+      <div class="lf-profile-head">
+        <div class="lf-profile-avatar">
+          <img
+            v-if="profile?.avatar_url"
+            :src="profile.avatar_url"
+            :alt="profile.nickname"
+          />
+          <span v-else>{{ profile?.nickname?.slice(0, 1) || "U" }}</span>
+        </div>
+        <div>
+          <h1>{{ profile?.nickname || "User" }}</h1>
+          <p>持续提交真实到店评价，提升猎人权重和可信度显示。</p>
+        </div>
       </div>
-      <button type="button" class="button button--ghost">
-        管理
-      </button>
-    </article>
+      <div class="lf-meta-row">
+        <span>猎人权重 {{ profile?.user_weight ?? 0 }}</span>
+        <span>{{ profile?.city_code || "城市待设置" }}</span>
+      </div>
+    </section>
 
-    <article class="settings-promo-card">
-      <strong>猎人权升级</strong>
-      <p>持续提交真实到店评价可以提升猎人权重，获得更高可信度显示。</p>
-    </article>
-
-    <section class="settings-group">
-      <div class="search-section__label">偏好</div>
-      <article class="settings-list-card">
-        <label class="settings-list-item settings-list-item--select">
-          <div>
-            <strong class="settings-list-item__title">
-              <AppIcon name="globe" :size="18" />
-              <span>语言</span>
-            </strong>
+    <section class="lf-section">
+      <div class="lf-section__head">
+        <h2>偏好</h2>
+      </div>
+      <div class="lf-stack">
+        <label class="lf-setting-row lf-setting-row--select">
+          <span class="lf-row-icon">
+            <AppIcon name="globe" :size="18" />
+          </span>
+          <div class="lf-setting-row__body">
+            <h3>语言</h3>
+            <p>界面与内容的展示语言。</p>
           </div>
-          <span class="settings-list-item__value">
+          <span class="lf-setting-row__value">
             {{
               localeOptions.find((item) => item.value === selectedLocale)?.label
             }}
@@ -112,7 +117,7 @@ onMounted(async () => {
           </span>
           <select
             v-model="selectedLocale"
-            class="settings-list-item__native-select"
+            class="lf-setting-row__native-select"
             aria-label="语言"
             @change="savePreferences"
           >
@@ -126,77 +131,69 @@ onMounted(async () => {
           </select>
         </label>
 
-        <div class="settings-list-item">
-          <div>
-            <strong class="settings-list-item__title">
-              <AppIcon name="bell" :size="18" />
-              <span>通知</span>
-            </strong>
+        <RouterLink class="lf-setting-row" to="/profile/subscriptions">
+          <span class="lf-row-icon">
+            <AppIcon name="bell" :size="18" />
+          </span>
+          <div class="lf-setting-row__body">
+            <h3>通知</h3>
             <p>关注的食物和店铺有状态变化时接收提醒。</p>
           </div>
-          <span class="settings-list-item__chevron">
-            <AppIcon name="chevron-right" :size="16" />
-          </span>
-        </div>
-      </article>
+          <AppIcon name="chevron-right" :size="16" />
+        </RouterLink>
+      </div>
     </section>
 
-    <section class="settings-group">
-      <div class="search-section__label">隐私与安全</div>
-      <article class="settings-list-card">
-        <div class="settings-list-item">
-          <div>
-            <strong class="settings-list-item__title">
-              <AppIcon name="locate" :size="18" />
-              <span>定位服务</span>
-            </strong>
+    <section class="lf-section">
+      <div class="lf-section__head">
+        <h2>隐私与安全</h2>
+      </div>
+      <div class="lf-stack">
+        <div class="lf-setting-row">
+          <span class="lf-row-icon">
+            <AppIcon name="locate" :size="18" />
+          </span>
+          <div class="lf-setting-row__body">
+            <h3>定位服务</h3>
             <p>用于验证到店位置，仅在提交真实评价时使用。</p>
           </div>
-          <span class="settings-list-item__chevron">
-            <AppIcon name="chevron-right" :size="16" />
-          </span>
+          <AppIcon name="chevron-right" :size="16" />
         </div>
 
-        <div class="settings-list-item">
-          <div>
-            <strong class="settings-list-item__title">
-              <AppIcon name="bluetooth" :size="18" />
-              <span>近距离验证</span>
-            </strong>
+        <div class="lf-setting-row">
+          <span class="lf-row-icon">
+            <AppIcon name="bluetooth" :size="18" />
+          </span>
+          <div class="lf-setting-row__body">
+            <h3>近距离验证</h3>
             <p>到店时通过蓝牙辅助确认位置真实性。</p>
           </div>
-          <button type="button" class="toggle-switch toggle-switch--active">
+          <button
+            type="button"
+            class="lf-toggle"
+            role="switch"
+            :aria-checked="proximityVerify"
+            :class="{ 'is-active': proximityVerify }"
+            @click="proximityVerify = !proximityVerify"
+          >
             <span></span>
           </button>
         </div>
 
-        <div class="settings-list-item">
-          <div>
-            <strong class="settings-list-item__title">
-              <AppIcon name="shield" :size="18" />
-              <span>数据管理</span>
-            </strong>
+        <div class="lf-setting-row">
+          <span class="lf-row-icon">
+            <AppIcon name="shield" :size="18" />
+          </span>
+          <div class="lf-setting-row__body">
+            <h3>数据管理</h3>
             <p>查看和导出你的真实评价记录和个人数据。</p>
           </div>
-          <span class="settings-list-item__chevron">
-            <AppIcon name="chevron-right" :size="16" />
-          </span>
+          <AppIcon name="chevron-right" :size="16" />
         </div>
-      </article>
+      </div>
     </section>
 
-    <div class="inline-actions settings-save-actions">
-      <button
-        type="button"
-        class="button button--primary-emerald"
-        :disabled="saving"
-        @click="savePreferences"
-      >
-        {{ saving ? "保存中..." : "保存偏好" }}
-      </button>
-    </div>
-
-    <p v-if="error" class="status-warn">{{ error }}</p>
-    <p v-if="success" class="status-ok">{{ success }}</p>
+    <p v-if="error" class="lf-form-message lf-form-message--error">{{ error }}</p>
+    <p v-if="success" class="lf-form-message">{{ success }}</p>
   </section>
 </template>

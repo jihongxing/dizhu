@@ -23,12 +23,18 @@ dist/
 build/
 .vite/
 .cache/
+dev-dist/
+.impeccable/
 
 # Go
 bin/
 coverage.out
 *.test
 *.exe
+*.exe~
+
+# Claude / local tooling
+.claude/
 
 # Temp
 tmp/

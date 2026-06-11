@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
+import EvidenceThumb from "@/components/EvidenceThumb.vue";
+import { useGeolocation } from "@/features/local-food/useGeolocation";
 import {
   createShopCertification,
   createSubscription,
@@ -28,6 +30,27 @@ const updatesLoading = ref(false);
 const actionLoading = ref<"save" | "subscribe" | "certify" | null>(null);
 const actionMessage = ref("");
 const actionError = ref("");
+
+const { distanceLabel, locating, requestLocation } = useGeolocation();
+
+const shopDistance = computed<string | null>(() => {
+  if (!shop.value) {
+    return null;
+  }
+  return distanceLabel({ lat: shop.value.geo_lat, lng: shop.value.geo_lng });
+});
+
+const heroPhoto = computed<string>(() => {
+  if (!shop.value) {
+    return "";
+  }
+  for (const ev of shop.value.recent_evidence) {
+    if (ev.photos && ev.photos.length) {
+      return ev.photos[0];
+    }
+  }
+  return "";
+});
 
 function supplyLabel(status: string) {
   const labels: Record<string, string> = {
@@ -205,16 +228,38 @@ watch(
     </div>
 
     <template v-else>
-      <section class="lf-detail-hero">
-        <span class="lf-status-pill" :data-status="shop.status">
-          {{ shop.status === "open" ? "营业中" : "状态待确认" }}
-        </span>
-        <h1>{{ shop.name }}</h1>
-        <p>{{ shop.address }}</p>
-        <div class="lf-meta-row">
-          <span>{{ shop.region.name }}</span>
-          <span>{{ shop.price_range }}</span>
-          <span>{{ certificationLabel(shop.certification_status) }}</span>
+      <section class="lf-detail-hero lf-detail-hero--media">
+        <EvidenceThumb
+          class="lf-detail-hero__thumb"
+          :src="heroPhoto"
+          :label="shop.name"
+          :verified="Boolean(heroPhoto)"
+        />
+        <div class="lf-detail-hero__body">
+          <span class="lf-status-pill" :data-status="shop.status">
+            {{ shop.status === "open" ? "营业中" : "状态待确认" }}
+          </span>
+          <h1>{{ shop.name }}</h1>
+          <p>{{ shop.address }}</p>
+          <div class="lf-meta-row">
+            <button
+              v-if="!shopDistance"
+              type="button"
+              class="lf-meta-distance lf-meta-distance--action"
+              :disabled="locating"
+              @click.stop.prevent="requestLocation"
+            >
+              <AppIcon name="locate" :size="13" />
+              {{ locating ? "定位中…" : "看离我多远" }}
+            </button>
+            <span v-else class="lf-meta-distance">
+              <AppIcon name="locate" :size="13" />
+              离我 {{ shopDistance }}
+            </span>
+            <span>{{ shop.region.name }}</span>
+            <span>{{ shop.price_range }}</span>
+            <span>{{ certificationLabel(shop.certification_status) }}</span>
+          </div>
         </div>
         <div class="lf-action-row">
           <button
@@ -341,6 +386,16 @@ watch(
           >
             <strong>{{ item.food_name }} · {{ item.hunter.name }}</strong>
             <p>{{ item.reason }}</p>
+            <div v-if="item.photos.length" class="lf-photo-strip">
+              <img
+                v-for="(photo, i) in item.photos"
+                :key="i"
+                :src="photo"
+                :alt="`${item.food_name} 实拍`"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
             <div class="lf-meta-row">
               <span>{{ item.price_paid }}</span>
               <span>{{ supplyLabel(item.status_observed) }}</span>

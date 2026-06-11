@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
+import EvidenceThumb from "@/components/EvidenceThumb.vue";
+import { useGeolocation } from "@/features/local-food/useGeolocation";
 import {
   createSubscription,
   getFoodDetail,
@@ -20,6 +22,80 @@ const error = ref("");
 const actionLoading = ref<"save" | "subscribe" | null>(null);
 const actionMessage = ref("");
 const actionError = ref("");
+const sortByDistance = ref(false);
+
+const {
+  distanceTo,
+  distanceLabel,
+  locating,
+  denied,
+  requestLocation,
+  userPosition
+} = useGeolocation();
+
+// Map shop_id -> first evidence photo, so each compared shop can show a real shot.
+const shopPhotos = computed<Record<number, string>>(() => {
+  const map: Record<number, string> = {};
+  if (!food.value) {
+    return map;
+  }
+  for (const ev of food.value.recent_evidence) {
+    if (ev.photos && ev.photos.length && map[ev.shop_id] === undefined) {
+      map[ev.shop_id] = ev.photos[0];
+    }
+  }
+  return map;
+});
+
+function candidatePhoto(candidate: ShopCandidateItem): string {
+  return shopPhotos.value[candidate.shop.id] ?? "";
+}
+
+function candidateDistance(candidate: ShopCandidateItem): string | null {
+  return distanceLabel({
+    lat: candidate.shop.geo_lat,
+    lng: candidate.shop.geo_lng
+  });
+}
+
+const orderedCandidates = computed<ShopCandidateItem[]>(() => {
+  const list = food.value ? [...food.value.shop_candidates] : [];
+  if (!sortByDistance.value || !userPosition.value) {
+    return list;
+  }
+  return list.sort((a, b) => {
+    const da = distanceTo({ lat: a.shop.geo_lat, lng: a.shop.geo_lng });
+    const db = distanceTo({ lat: b.shop.geo_lat, lng: b.shop.geo_lng });
+    if (da === null) {
+      return 1;
+    }
+    if (db === null) {
+      return -1;
+    }
+    return da - db;
+  });
+});
+
+function toggleDistanceSort() {
+  if (!userPosition.value) {
+    requestLocation();
+    sortByDistance.value = true;
+    return;
+  }
+  sortByDistance.value = !sortByDistance.value;
+}
+
+function heroPhoto(): string {
+  if (!food.value) {
+    return "";
+  }
+  for (const ev of food.value.recent_evidence) {
+    if (ev.photos && ev.photos.length) {
+      return ev.photos[0];
+    }
+  }
+  return "";
+}
 
 function supplyLabel(status: string) {
   const labels: Record<string, string> = {
@@ -204,19 +280,28 @@ watch(
     </div>
 
     <template v-else>
-      <section class="lf-detail-hero">
-        <span
-          class="lf-status-pill"
-          :data-status="food.supply_summary.primary_status"
-        >
-          {{ supplyLabel(food.supply_summary.primary_status) }}
-        </span>
-        <h1>{{ food.name }}</h1>
-        <p>{{ food.description }}</p>
-        <div class="lf-meta-row">
-          <span>{{ food.region.name }}</span>
-          <span>{{ categoryLabel(food.category) }}</span>
-          <span>{{ seasonText(food) }}</span>
+      <section class="lf-detail-hero lf-detail-hero--media">
+        <EvidenceThumb
+          class="lf-detail-hero__thumb"
+          :src="heroPhoto()"
+          :label="food.name"
+          :category="food.category"
+          verified
+        />
+        <div class="lf-detail-hero__body">
+          <span
+            class="lf-status-pill"
+            :data-status="food.supply_summary.primary_status"
+          >
+            {{ supplyLabel(food.supply_summary.primary_status) }}
+          </span>
+          <h1>{{ food.name }}</h1>
+          <p>{{ food.description }}</p>
+          <div class="lf-meta-row">
+            <span>{{ food.region.name }}</span>
+            <span>{{ categoryLabel(food.category) }}</span>
+            <span>{{ seasonText(food) }}</span>
+          </div>
         </div>
         <div class="lf-action-row">
           <button
@@ -254,16 +339,34 @@ watch(
       <section class="lf-section">
         <div class="lf-section__head">
           <h2>同一道菜去哪家吃</h2>
-          <span>{{ food.shop_candidates.length }} 家店可比较</span>
+          <button
+            type="button"
+            class="lf-sort-toggle"
+            :class="{ 'is-active': sortByDistance && userPosition }"
+            :disabled="locating"
+            @click="toggleDistanceSort"
+          >
+            <AppIcon name="locate" :size="14" />
+            {{ locating ? "定位中…" : sortByDistance && userPosition ? "按距离排序中" : "按距离排序" }}
+          </button>
         </div>
+        <p v-if="denied" class="lf-muted-line">
+          定位被拒，已按推荐顺序排列。开启系统定位后可按距离比较。
+        </p>
         <div class="lf-shop-list">
           <RouterLink
-            v-for="(candidate, index) in food.shop_candidates"
+            v-for="(candidate, index) in orderedCandidates"
             :key="candidate.food_shop_id"
             class="lf-shop-row lf-shop-row--compare"
             :to="`/shops/${candidate.shop.id}`"
           >
-            <div>
+            <EvidenceThumb
+              :src="candidatePhoto(candidate)"
+              :label="candidate.shop.name"
+              size="sm"
+              :verified="Boolean(candidatePhoto(candidate))"
+            />
+            <div class="lf-shop-row__body">
               <div class="lf-discovery-row__head">
                 <span class="lf-type-pill">{{ shopRankLabel(index) }}</span>
                 <span>{{ signatureLabel(candidate.signature_level) }}</span>
@@ -282,6 +385,13 @@ watch(
                 {{ candidate.authenticity_note }}
               </p>
               <div class="lf-meta-row">
+                <span
+                  v-if="candidateDistance(candidate)"
+                  class="lf-meta-distance"
+                >
+                  <AppIcon name="locate" :size="13" />
+                  {{ candidateDistance(candidate) }}
+                </span>
                 <span>{{ candidate.shop.price_range }}</span>
                 <span
                   >稳定度 {{ Math.round(candidate.shop.stability_score) }}</span
@@ -320,6 +430,16 @@ watch(
           >
             <strong>{{ item.hunter.name }} · {{ item.shop_name }}</strong>
             <p>{{ item.reason }}</p>
+            <div v-if="item.photos.length" class="lf-photo-strip">
+              <img
+                v-for="(photo, i) in item.photos"
+                :key="i"
+                :src="photo"
+                :alt="`${item.food_name} 实拍`"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
             <div class="lf-meta-row">
               <span>{{ item.price_paid }}</span>
               <span>{{ supplyLabel(item.status_observed) }}</span>

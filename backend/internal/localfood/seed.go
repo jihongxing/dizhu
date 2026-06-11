@@ -420,6 +420,10 @@ func DefaultCatalog() Catalog {
 			VisitedAt:       now.Add(-3 * time.Hour),
 			PostedAt:        now.Add(-2 * time.Hour),
 			OrderedItems:    []string{"三虾面"},
+			Photos: []string{
+				"https://commons.wikimedia.org/wiki/Special:FilePath/Red%20soup%20noodles%20at%20Songhelou%20Suzhou%20Noodles%2C%20Parkview%20Green%20%2820210126165303%29.jpg?width=640",
+				"https://commons.wikimedia.org/wiki/Special:FilePath/%E8%8B%8F%E5%BC%8F%E6%B1%A4%E9%9D%A2.JPG?width=640",
+			},
 			PricePaid:       "¥128",
 			Recommendation:  RecommendationRecommend,
 			Reason:          "虾籽香明显，面偏硬，中午前供应更稳。",
@@ -436,6 +440,9 @@ func DefaultCatalog() Catalog {
 			VisitedAt:       now.Add(-21 * time.Hour),
 			PostedAt:        now.Add(-20 * time.Hour),
 			OrderedItems:    []string{"三虾面", "焖肉面"},
+			Photos: []string{
+				"https://commons.wikimedia.org/wiki/Special:FilePath/Su-style%20Noodle.jpg?width=640",
+			},
 			PricePaid:       "¥116",
 			Recommendation:  RecommendationNeutral,
 			Reason:          "面和汤底稳定，但当天三虾面售罄较早。",
@@ -452,6 +459,9 @@ func DefaultCatalog() Catalog {
 			VisitedAt:       yesterday,
 			PostedAt:        yesterday.Add(2 * time.Hour),
 			OrderedItems:    []string{"糖粥", "赤豆圆子"},
+			Photos: []string{
+				"https://commons.wikimedia.org/wiki/Special:FilePath/Redbeansoupdessert.jpg?width=640",
+			},
 			PricePaid:       "¥16",
 			Recommendation:  RecommendationRecommend,
 			Reason:          "甜度没有过重，红豆沙细，下午四点前选择更多。",

@@ -2,6 +2,8 @@
 import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import AppIcon from "@/components/AppIcon.vue";
+import EvidenceThumb from "@/components/EvidenceThumb.vue";
+import { useGeolocation } from "@/features/local-food/useGeolocation";
 import {
   getFoodDetail,
   getRegion,
@@ -67,6 +69,38 @@ const availableCount = computed(
 );
 
 const discoveryCount = computed(() => discoveryLeads.value.length);
+
+const { distanceTo, distanceLabel, locating, denied, requestLocation, userPosition } =
+  useGeolocation();
+
+function foodPhoto(food: FoodDetailResponse): string {
+  for (const ev of food.recent_evidence) {
+    if (ev.photos && ev.photos.length) {
+      return ev.photos[0];
+    }
+  }
+  return "";
+}
+
+function nearestShopDistance(food: FoodDetailResponse): string | null {
+  if (!userPosition.value) {
+    return null;
+  }
+  let nearest: { lat: number; lng: number } | null = null;
+  let best: number | null = null;
+  for (const candidate of food.shop_candidates) {
+    const point = {
+      lat: candidate.shop.geo_lat,
+      lng: candidate.shop.geo_lng
+    };
+    const meters = distanceTo(point);
+    if (meters !== null && (best === null || meters < best)) {
+      best = meters;
+      nearest = point;
+    }
+  }
+  return nearest ? distanceLabel(nearest) : null;
+}
 
 function supplyLabel(status: string) {
   const labels: Record<string, string> = {
@@ -181,6 +215,17 @@ onMounted(() => {
       </RouterLink>
     </header>
 
+    <button
+      v-if="!userPosition"
+      class="lf-locate-banner"
+      type="button"
+      :disabled="locating"
+      @click="requestLocation"
+    >
+      <AppIcon name="locate" :size="16" />
+      <span>{{ locating ? "正在定位…" : denied ? "定位被拒，点此重试以显示距离" : "开启定位，按距离看哪家最近" }}</span>
+    </button>
+
     <div v-if="showCityPicker" class="lf-city-picker">
       <button
         v-for="item in regions"
@@ -210,6 +255,14 @@ onMounted(() => {
 
     <template v-else>
       <section v-if="heroFood" class="lf-hero-panel">
+        <EvidenceThumb
+          class="lf-hero-panel__thumb"
+          :src="foodPhoto(heroFood)"
+          :label="heroFood.name"
+          :category="heroFood.category"
+          size="md"
+          verified
+        />
         <div class="lf-hero-panel__text">
           <p class="lf-kicker">本地当季菜单</p>
           <span
@@ -221,15 +274,19 @@ onMounted(() => {
           <h2>{{ heroFood.name }}</h2>
           <p>{{ heroFood.local_reason }}</p>
           <div class="lf-meta-row">
+            <span v-if="nearestShopDistance(heroFood)" class="lf-meta-distance">
+              <AppIcon name="locate" :size="13" />
+              最近 {{ nearestShopDistance(heroFood) }}
+            </span>
             <span>{{ categoryLabel(heroFood.category) }}</span>
             <span>{{ seasonText(heroFood) }}</span>
             <span>{{ heroFood.shop_candidates.length }} 家店</span>
             <span>最近 {{ relativeTime(heroFood.supply_summary.latest_status_at) }}</span>
           </div>
+          <RouterLink class="lf-primary-button" :to="`/foods/${heroFood.id}`">
+            查看去哪吃
+          </RouterLink>
         </div>
-        <RouterLink class="lf-primary-button" :to="`/foods/${heroFood.id}`">
-          查看去哪吃
-        </RouterLink>
       </section>
 
       <section class="lf-section">
@@ -257,6 +314,12 @@ onMounted(() => {
           class="lf-food-row"
           :to="`/foods/${food.id}`"
         >
+          <EvidenceThumb
+            :src="foodPhoto(food)"
+            :label="food.name"
+            :category="food.category"
+            verified
+          />
           <div class="lf-food-row__main">
             <div class="lf-food-row__title">
               <h3>{{ food.name }}</h3>
@@ -269,6 +332,13 @@ onMounted(() => {
             </div>
             <p>{{ food.description }}</p>
             <div class="lf-meta-row">
+              <span
+                v-if="nearestShopDistance(food)"
+                class="lf-meta-distance"
+              >
+                <AppIcon name="locate" :size="13" />
+                最近 {{ nearestShopDistance(food) }}
+              </span>
               <span>{{ categoryLabel(food.category) }}</span>
               <span>{{ seasonText(food) }}</span>
               <span

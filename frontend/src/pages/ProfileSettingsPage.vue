@@ -1,39 +1,34 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
-import { useI18n } from "vue-i18n";
 import AppIcon from "@/components/AppIcon.vue";
+import { fetchJson } from "@/services/http";
 import { SUPPORTED_LOCALES, useAppStore } from "@/store/app";
-import { useSessionStore } from "@/store/session";
-import {
-  getProfileSummary,
-  updateProfilePreferences
-} from "@/features/profile/api";
 
-const { t, locale } = useI18n();
+type ProfileSummary = {
+  user_id: number;
+  nickname: string;
+  avatar_url?: string | null;
+  bio?: string | null;
+  city_code?: string | null;
+  preferred_language?: string | null;
+  arrival_count: number;
+  lord_count: number;
+  tag_count: number;
+  saved_place_count: number;
+  saved_count?: number;
+  user_weight?: number;
+};
+
 const appStore = useAppStore();
-const sessionStore = useSessionStore();
 
+const profile = ref<ProfileSummary | null>(null);
 const saving = ref(false);
 const error = ref<string | null>(null);
 const success = ref<string | null>(null);
 const selectedLocale = ref(appStore.locale);
 
-const profile = computed(() => sessionStore.profile);
-const localeOptions = computed(() => SUPPORTED_LOCALES);
-
-onMounted(async () => {
-  if (profile.value) {
-    return;
-  }
-
-  try {
-    const response = await getProfileSummary();
-    sessionStore.setProfile(response);
-  } catch {
-    // ignore
-  }
-});
+const localeOptions = SUPPORTED_LOCALES;
 
 async function savePreferences() {
   saving.value = true;
@@ -41,20 +36,29 @@ async function savePreferences() {
   success.value = null;
 
   try {
-    const response = await updateProfilePreferences({
-      preferred_language: selectedLocale.value
+    const response = await fetchJson<ProfileSummary>("/api/v1/profile/me", {
+      method: "PATCH",
+      body: JSON.stringify({ preferred_language: selectedLocale.value })
     });
-    sessionStore.setProfile(response);
+    profile.value = response;
     appStore.setLocale(selectedLocale.value);
-    locale.value = selectedLocale.value;
-    success.value = t("profile.settingsSaved");
+    success.value = "偏好已保存。";
   } catch (requestError) {
     error.value =
-      requestError instanceof Error ? requestError.message : "settings failed";
+      requestError instanceof Error ? requestError.message : "设置保存失败。";
   } finally {
     saving.value = false;
   }
 }
+
+onMounted(async () => {
+  try {
+    const response = await fetchJson<ProfileSummary>("/api/v1/profile/me");
+    profile.value = response;
+  } catch {
+    // ignore
+  }
+});
 </script>
 
 <template>
@@ -63,11 +67,11 @@ async function savePreferences() {
       <RouterLink
         to="/profile"
         class="search-screen__icon"
-        :aria-label="t('common.back')"
+        aria-label="返回"
       >
         <AppIcon name="arrow-left" :size="18" />
       </RouterLink>
-      <h2>{{ t("profile.settings") }}</h2>
+      <h2>偏好设置</h2>
       <span></span>
     </div>
 
@@ -81,23 +85,23 @@ async function savePreferences() {
         <small>Verified</small>
       </div>
       <button type="button" class="button button--ghost">
-        {{ t("common.manage") }}
+        管理
       </button>
     </article>
 
     <article class="settings-promo-card">
-      <strong>{{ t("profile.proTitle") }}</strong>
-      <p>{{ t("profile.subscriptionModuleCopy") }}</p>
+      <strong>猎人权升级</strong>
+      <p>持续提交真实到店评价可以提升猎人权重，获得更高可信度显示。</p>
     </article>
 
     <section class="settings-group">
-      <div class="search-section__label">{{ t("common.preferences") }}</div>
+      <div class="search-section__label">偏好</div>
       <article class="settings-list-card">
         <label class="settings-list-item settings-list-item--select">
           <div>
             <strong class="settings-list-item__title">
               <AppIcon name="globe" :size="18" />
-              <span>{{ t("common.language") }}</span>
+              <span>语言</span>
             </strong>
           </div>
           <span class="settings-list-item__value">
@@ -109,7 +113,7 @@ async function savePreferences() {
           <select
             v-model="selectedLocale"
             class="settings-list-item__native-select"
-            :aria-label="t('common.language')"
+            aria-label="语言"
             @change="savePreferences"
           >
             <option
@@ -126,9 +130,9 @@ async function savePreferences() {
           <div>
             <strong class="settings-list-item__title">
               <AppIcon name="bell" :size="18" />
-              <span>{{ t("common.notifications") }}</span>
+              <span>通知</span>
             </strong>
-            <p>{{ t("profile.notificationModuleTitle") }}</p>
+            <p>关注的食物和店铺有状态变化时接收提醒。</p>
           </div>
           <span class="settings-list-item__chevron">
             <AppIcon name="chevron-right" :size="16" />
@@ -138,15 +142,15 @@ async function savePreferences() {
     </section>
 
     <section class="settings-group">
-      <div class="search-section__label">{{ t("common.privacySecurity") }}</div>
+      <div class="search-section__label">隐私与安全</div>
       <article class="settings-list-card">
         <div class="settings-list-item">
           <div>
             <strong class="settings-list-item__title">
               <AppIcon name="locate" :size="18" />
-              <span>{{ t("common.locationServices") }}</span>
+              <span>定位服务</span>
             </strong>
-            <p>{{ t("common.whileUsing") }}</p>
+            <p>用于验证到店位置，仅在提交真实评价时使用。</p>
           </div>
           <span class="settings-list-item__chevron">
             <AppIcon name="chevron-right" :size="16" />
@@ -157,9 +161,9 @@ async function savePreferences() {
           <div>
             <strong class="settings-list-item__title">
               <AppIcon name="bluetooth" :size="18" />
-              <span>{{ t("common.proximityVerification") }}</span>
+              <span>近距离验证</span>
             </strong>
-            <p>{{ t("profile.privacyModuleTitle") }}</p>
+            <p>到店时通过蓝牙辅助确认位置真实性。</p>
           </div>
           <button type="button" class="toggle-switch toggle-switch--active">
             <span></span>
@@ -170,9 +174,9 @@ async function savePreferences() {
           <div>
             <strong class="settings-list-item__title">
               <AppIcon name="shield" :size="18" />
-              <span>{{ t("common.dataManagement") }}</span>
+              <span>数据管理</span>
             </strong>
-            <p>{{ t("profile.privacyModuleCopy") }}</p>
+            <p>查看和导出你的真实评价记录和个人数据。</p>
           </div>
           <span class="settings-list-item__chevron">
             <AppIcon name="chevron-right" :size="16" />
@@ -188,7 +192,7 @@ async function savePreferences() {
         :disabled="saving"
         @click="savePreferences"
       >
-        {{ saving ? t("common.loading") : t("profile.saveSettings") }}
+        {{ saving ? "保存中..." : "保存偏好" }}
       </button>
     </div>
 

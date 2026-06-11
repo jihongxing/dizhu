@@ -1,0 +1,23 @@
+[Unit]
+Description=DianZhu API
+After=network.target
+
+[Service]
+Type=simple
+User=dianzhu
+Group=dianzhu
+WorkingDirectory=/opt/dianzhu/backend
+EnvironmentFile=/etc/dianzhu/dianzhu-api.env
+ExecStart=/opt/dianzhu/backend/dianzhu-api
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/dianzhu/backend/logs
+
+[Install]
+WantedBy=multi-user.target

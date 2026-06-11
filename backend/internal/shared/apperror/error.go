@@ -36,6 +36,10 @@ func NotFound(code string, message string) *Error {
 	return New(http.StatusNotFound, code, message)
 }
 
+func Unauthorized(code string, message string) *Error {
+	return New(http.StatusUnauthorized, code, message)
+}
+
 func Forbidden(code string, message string) *Error {
 	return New(http.StatusForbidden, code, message)
 }

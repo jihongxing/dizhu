@@ -1,34 +1,30 @@
-# DianZhu
+# DianZhu — 地方特色美食可信发现社区
 
-当前仓库按系统边界分为四个核心区域：
+反竞价排名、以地方特色菜和真实口碑店为核心的美食 UGC 社区。
 
-- `docs/`：正式文档体系
-- `preview/`：高保真原型与交互预览
-- `frontend/`：正式 HTML5 + PWA 前端工程
-- `backend/`：正式 Go 单体后端工程
+产品文档：[`docs/local-food-ugc/`](./docs/local-food-ugc/README.md)
 
-当前阶段先完成工业化骨架，再逐步补齐业务实现。
+## 仓库结构
 
-## 当前实现进度
+- `frontend/` — Vue 3 H5/PWA 前端（10 页面，local-food 主题）
+- `backend/` — Go 单体后端（localfood 领域 + profile/me）
+- `docs/` — 产品/技术/设计文档
+- `preview/` — 历史原型预览
 
-- 前端已形成移动端优先的 H5 / PWA 工程。
-- 后端已形成 Go 单体工程，并提供健康检查、地图、搜索、地点详情、到场验证、标签、指南、个人中心等接口骨架与内存态实现。
-- 搜索已从基础关键词过滤升级为地点事实、地点决策画像、多语言词库、搜索建议、纠错、热词和空结果真实推荐。
-
-## 本地验证
-
-后端：
+## 后端
 
 ```powershell
 cd backend
 go test ./...
 ```
 
-前端：
+## 前端
 
 ```powershell
 cd frontend
-npm run lint
-npm run format:check
 npm run build
 ```
+
+## 方向历程
+
+项目已从旧方向"城市地点共识网络"切换到新方向"地方特色美食社区"。旧方向文档保留在 `docs/` 作为历史参考。

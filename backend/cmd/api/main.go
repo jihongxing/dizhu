@@ -9,28 +9,26 @@ import (
 	"syscall"
 
 	httpapi "dianzhu/backend/api/http"
-	arrivalhandler "dianzhu/backend/internal/arrival/handler"
-	arrivalservice "dianzhu/backend/internal/arrival/service"
-	contenthandler "dianzhu/backend/internal/content/handler"
-	contentservice "dianzhu/backend/internal/content/service"
-	opsadminhandler "dianzhu/backend/internal/ops_admin/handler"
-	opsadminservice "dianzhu/backend/internal/ops_admin/service"
-	"dianzhu/backend/internal/place/handler"
-	"dianzhu/backend/internal/place/repository"
-	"dianzhu/backend/internal/place/service"
+	localfoodhandler "dianzhu/backend/internal/localfood/handler"
+	localfoodrepository "dianzhu/backend/internal/localfood/repository"
+	localfoodservice "dianzhu/backend/internal/localfood/service"
 	profilehandler "dianzhu/backend/internal/profile/handler"
 	profileservice "dianzhu/backend/internal/profile/service"
-	"dianzhu/backend/internal/runtime/state"
 	"dianzhu/backend/internal/shared/cache"
 	"dianzhu/backend/internal/shared/config"
 	"dianzhu/backend/internal/shared/db"
 	"dianzhu/backend/internal/shared/deps"
 	"dianzhu/backend/internal/shared/logging"
+	"dianzhu/backend/internal/user"
 )
 
 func main() {
 	cfg := config.Load()
 	logger := logging.New(cfg)
+	if err := cfg.ValidateRuntime(); err != nil {
+		logger.Error("invalid runtime configuration", "error", err)
+		os.Exit(1)
+	}
 	ctx := context.Background()
 
 	pgPool, postgresStatus, err := db.Open(ctx, cfg, logger)
@@ -51,25 +49,24 @@ func main() {
 		defer redisClient.Close()
 	}
 
-	store := state.New()
-	placeRepository := repository.NewMemoryRepository(store)
-	placeService := service.New(placeRepository)
-	placeHandler := handler.New(placeService)
-	arrivalHandler := arrivalhandler.New(arrivalservice.New(store))
-	contentHandler := contenthandler.New(contentservice.New(store))
-	profileHandler := profilehandler.New(profileservice.New(store))
-	opsAdminHandler := opsadminhandler.New(opsadminservice.New(store))
+	var localFoodRepository localfoodservice.Repository
+	if pgPool != nil {
+		localFoodRepository = localfoodrepository.NewPostgresRepository(pgPool)
+	} else {
+		localFoodRepository = localfoodrepository.NewDefaultMemoryRepository()
+	}
+	localFoodHandler := localfoodhandler.New(localfoodservice.New(localFoodRepository))
+
+	userStore := user.NewStore()
+	profileHandler := profilehandler.New(profileservice.New(userStore))
 
 	router := httpapi.NewRouter(httpapi.Dependencies{
-		Config:          cfg,
-		Logger:          logger,
-		PostgresStatus:  deps.Status(postgresStatus),
-		RedisStatus:     deps.Status(redisStatus),
-		PlaceHandler:    placeHandler,
-		ArrivalHandler:  arrivalHandler,
-		ContentHandler:  contentHandler,
-		ProfileHandler:  profileHandler,
-		OpsAdminHandler: opsAdminHandler,
+		Config:           cfg,
+		Logger:           logger,
+		PostgresStatus:   deps.Status(postgresStatus),
+		RedisStatus:      deps.Status(redisStatus),
+		LocalFoodHandler: localFoodHandler,
+		ProfileHandler:   profileHandler,
 	})
 
 	server := &http.Server{

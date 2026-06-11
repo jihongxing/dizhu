@@ -1,48 +1,59 @@
-# backend
+# backend — DianZhu Go 单体后端
 
-这里是店主项目的正式后端工程边界。
+地方特色美食可信发现社区的后端工程。
 
-目标形态：
+## 领域模型
 
-- 完整 Go 单体项目
-- 可本地启动
-- 可执行迁移
-- 可接入 PostgreSQL / PostGIS / Redis
-- 可独立测试与部署
+```
+Region ──hasMany──> FoodItem ──manyToMany──> Shop (via FoodShop)
+Region ──hasMany──> Shop
+Region ──hasMany──> Hunter
+Hunter ──hasMany──> Evidence
+FoodShop ──hasMany──> SupplyStatusLog
+Region ──hasMany──> DiscoveryLead
+Shop ──hasMany──> ShopCertification
+Shop ──hasMany──> ShopUpdate
+User ──hasMany──> SavedItem, Subscription
+```
 
-建议重点从以下目录开始推进：
+## API
 
-- `cmd/api/`：主程序入口
-- `internal/`：领域模块
-- `api/http/`：路由与 HTTP 装配
-- `migrations/`：数据库迁移
-- `configs/`：配置模板
-- `scripts/`：初始化与辅助脚本
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/v1/regions` | 城市/区域列表 |
+| GET | `/api/v1/regions/{id}` | 区域详情 |
+| GET | `/api/v1/regions/{id}/foods` | 区域特色食物 |
+| GET | `/api/v1/foods/{id}` | 食物详情（含供应摘要、候选店铺、近期真实评价） |
+| GET | `/api/v1/foods/{id}/shops` | 卖这道菜的店铺 |
+| GET | `/api/v1/shops/{id}` | 店铺详情（含代表菜、真实评价） |
+| GET | `/api/v1/shops/{id}/evidence` | 店铺到店真实评价 |
+| GET/POST | `/api/v1/shops/{id}/certifications` | 店铺认证 |
+| GET/POST | `/api/v1/shops/{id}/updates` | 店铺官方动态 |
+| GET | `/api/v1/discover?region_id=...&type=...` | 发现线索流 |
+| GET/POST | `/api/v1/evidence` | 真实评价列表/创建 |
+| POST | `/api/v1/food-shops/{id}/status-logs` | 记录供应状态变化 |
+| GET | `/api/v1/search?scope=local-food&q=...` | 搜索 |
+| GET/PATCH | `/api/v1/profile/me` | 个人资料 |
+| GET/POST | `/api/v1/profile/me/saved-items` | 收藏管理 |
+| GET/POST/DELETE | `/api/v1/profile/me/subscriptions` | 订阅管理 |
 
 ## 本地运行
 
-- 默认端口：`8082`
-- 启动命令：`powershell -ExecutionPolicy Bypass -File .\scripts\run-api.ps1`
-- 健康检查：`http://127.0.0.1:8082/healthz`
-- 系统信息：`http://127.0.0.1:8082/api/v1/system/info`
+```powershell
+.\scripts\run-api.ps1
+```
 
-## 当前已接通的 MVP 链路
+## 数据持久化
 
-- `GET /api/v1/map/viewport`
-- `GET /api/v1/search`
-- `GET /api/v1/places/{placeId}`
-- `POST /api/v1/places/{placeId}/arrival-check`
-- `POST /api/v1/places/{placeId}/tags`
-- `POST /api/v1/places/{placeId}/tags/{tagId}/support`
-- `POST /api/v1/places/{placeId}/tags/{tagId}/object`
-- `POST /api/v1/places/{placeId}/guides`
-- `GET /api/v1/places/{placeId}/consensus-summary`
-- `POST /api/v1/places/{placeId}/lord/challenge`
-- `GET /api/v1/profile/me`
-- `PATCH /api/v1/profile/me`
-- `GET /api/v1/profile/me/arrivals`
-- `GET /api/v1/profile/me/lords`
-- `GET /api/v1/profile/me/saved-places`
-- `GET /api/v1/ops-admin/overview`
-- `GET /api/v1/ops-admin/risk-records`
-- `GET /api/v1/ops-admin/activities`
+配置 `POSTGRES_DSN` 后自动使用 PostgreSQL 仓库；未配置时使用内存 seed 数据，适合前端联调。
+
+```powershell
+$env:POSTGRES_DSN="postgres://user:pass@host:5432/dianzhu?sslmode=require"
+go run ./cmd/migrate up
+go run ./cmd/seed
+```
+
+## 认证
+
+- `APP_USER_TOKENS` — bearer token → userID 映射
+- `APP_ENV=production` 时写接口需要 bearer token

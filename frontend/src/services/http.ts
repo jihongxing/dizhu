@@ -8,17 +8,19 @@ export class HttpError extends Error {
 }
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8082";
+const apiUserToken = import.meta.env.VITE_API_USER_TOKEN || "";
 
 export async function fetchJson<T>(
   path: string,
   init?: RequestInit
 ): Promise<T> {
   const response = await fetch(`${apiBaseUrl}${path}`, {
+    ...init,
     headers: {
       "Content-Type": "application/json",
+      ...(apiUserToken ? { Authorization: `Bearer ${apiUserToken}` } : {}),
       ...(init?.headers || {})
-    },
-    ...init
+    }
   });
 
   if (!response.ok) {

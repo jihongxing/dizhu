@@ -6,9 +6,30 @@ import AppIcon, { type IconName } from "@/components/AppIcon.vue";
 import { useAppStore } from "@/store/app";
 
 const route = useRoute();
-const { t, locale } = useI18n();
+const { locale } = useI18n();
 const appStore = useAppStore();
-const primaryRouteNames = new Set(["map-home", "search", "profile"]);
+const primaryRouteNames = new Set([
+  "local-food-home",
+  "discover",
+  "evidence-new",
+  "profile-saved",
+  "profile-subscriptions",
+  "profile",
+  "profile-settings"
+]);
+const localFoodRouteNames = new Set([
+  "local-food-home",
+  "local-food-region",
+  "search",
+  "food-detail",
+  "shop-detail",
+  "discover",
+  "evidence-new",
+  "profile",
+  "profile-saved",
+  "profile-subscriptions",
+  "profile-settings"
+]);
 
 watch(
   () => appStore.locale,
@@ -24,57 +45,40 @@ const navItems = computed<
 >(() => [
   {
     to: "/",
-    label: t("nav.map"),
-    icon: "map",
-    active: route.name === "map-home"
+    label: "在地",
+    icon: "eat",
+    active:
+      route.name === "local-food-home" || route.name === "local-food-region"
   },
   {
-    to: "/search",
-    label: t("nav.search"),
-    icon: "search",
-    active: route.name === "search"
+    to: "/discover",
+    label: "发现",
+    icon: "shield",
+    active: route.name === "discover" || route.name === "evidence-new"
   },
   {
     to: "/profile",
-    label: t("nav.profile"),
+    label: "我的",
     icon: "profile",
-    active: route.name === "profile"
+    active:
+      route.name === "profile" ||
+      route.name === "profile-saved" ||
+      route.name === "profile-subscriptions" ||
+      route.name === "profile-settings"
   }
 ]);
 
-const shellClassName = computed(() => {
-  if (route.name === "place-detail") {
-    return "app-shell app-shell--detail";
-  }
-  if (route.name === "map-home") {
-    return "app-shell app-shell--map";
-  }
-  return "app-shell";
-});
+const shellClassName = computed(() =>
+  localFoodRouteNames.has(String(route.name ?? ""))
+    ? "app-shell app-shell--local-food"
+    : "app-shell"
+);
 
-const deviceClassName = computed(() => {
-  if (route.name === "map-home") {
-    return "app-device app-device--map";
-  }
-  if (route.name === "search") {
-    return "app-device app-device--search";
-  }
-  if (route.name === "place-detail") {
-    return "app-device app-device--detail";
-  }
-  if (route.name === "profile-settings") {
-    return "app-device app-device--settings";
-  }
-  if (
-    route.name === "profile" ||
-    route.name === "profile-arrivals" ||
-    route.name === "profile-lords" ||
-    route.name === "profile-saved-places"
-  ) {
-    return "app-device app-device--profile";
-  }
-  return "app-device";
-});
+const deviceClassName = computed(() =>
+  localFoodRouteNames.has(String(route.name ?? ""))
+    ? "app-device app-device--local-food"
+    : "app-device"
+);
 
 const showPrimaryNav = computed(() =>
   primaryRouteNames.has(String(route.name ?? ""))

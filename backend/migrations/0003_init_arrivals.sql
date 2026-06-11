@@ -1,9 +1,0 @@
-CREATE TABLE IF NOT EXISTS place_arrivals (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL,
-  place_id BIGINT NOT NULL,
-  arrival_status TEXT NOT NULL,
-  latitude DOUBLE PRECISION NOT NULL,
-  longitude DOUBLE PRECISION NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);

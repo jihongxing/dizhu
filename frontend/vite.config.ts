@@ -10,11 +10,11 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "pwa-192x192.svg", "pwa-512x512.svg"],
       manifest: {
-        name: "店主 DianZhu",
+        name: "店主 DianZhu 本地特色食物",
         short_name: "店主",
-        description: "真实到场驱动的城市地点共识网络。",
-        theme_color: "#0f172a",
-        background_color: "#f8fafc",
+        description: "基于真实到店证据的本地特色食物清单。",
+        theme_color: "#6b2d22",
+        background_color: "#f4f6f2",
         display: "standalone",
         start_url: "/",
         scope: "/",
@@ -45,9 +45,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes("maplibre-gl")) {
-            return "maplibre";
-          }
           if (id.includes("node_modules")) {
             return "vendor";
           }

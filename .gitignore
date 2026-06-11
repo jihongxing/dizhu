@@ -40,5 +40,6 @@ frontend/tmp-*.png
 # Runtime data
 data/
 storage/
+backups/
 .gstack/
 .gstack/

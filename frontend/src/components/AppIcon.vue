@@ -32,7 +32,8 @@ export type IconName =
   | "price"
   | "menu"
   | "flag"
-  | "users";
+  | "users"
+  | "chevron-down";
 
 const props = withDefaults(
   defineProps<{
@@ -216,6 +217,8 @@ const paths = computed(() => {
       ];
     case "chevron-right":
       return [{ type: "path", attrs: { d: "m9 6 6 6-6 6" } }];
+    case "chevron-down":
+      return [{ type: "path", attrs: { d: "m6 9 6 6 6-6" } }];
     case "refresh":
       return [
         { type: "path", attrs: { d: "M20 11a8 8 0 0 0-14.2-4.8" } },

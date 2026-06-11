@@ -3447,12 +3447,12 @@ img {
   --lf-radius-lg: 12px;
   --lf-shadow-color: 200 25% 30%;
   --lf-shadow-sm: 0 1px 2px oklch(0.3 0.02 200 / 0.06);
-  --lf-shadow: 0 1px 2px oklch(0.3 0.02 200 / 0.05),
-    0 3px 8px oklch(0.3 0.02 200 / 0.06);
-  --lf-shadow-md: 0 2px 4px oklch(0.3 0.02 200 / 0.05),
-    0 8px 20px oklch(0.3 0.02 200 / 0.08);
-  --lf-shadow-hover: 0 2px 6px oklch(0.3 0.02 200 / 0.07),
-    0 10px 28px oklch(0.3 0.02 200 / 0.1);
+  --lf-shadow:
+    0 1px 2px oklch(0.3 0.02 200 / 0.05), 0 3px 8px oklch(0.3 0.02 200 / 0.06);
+  --lf-shadow-md:
+    0 2px 4px oklch(0.3 0.02 200 / 0.05), 0 8px 20px oklch(0.3 0.02 200 / 0.08);
+  --lf-shadow-hover:
+    0 2px 6px oklch(0.3 0.02 200 / 0.07), 0 10px 28px oklch(0.3 0.02 200 / 0.1);
   background: var(--lf-bg);
   color: var(--lf-text);
 }
@@ -3630,7 +3630,8 @@ img {
   color: var(--lf-brand-ink);
   font-size: 14px;
   font-weight: 750;
-  box-shadow: 0 1px 2px oklch(0.3 0.05 24 / 0.12),
+  box-shadow:
+    0 1px 2px oklch(0.3 0.05 24 / 0.12),
     0 4px 12px oklch(0.39 0.13 24 / 0.18);
   transition:
     background-color 0.18s ease,
@@ -3640,7 +3641,8 @@ img {
 
 .lf-primary-button:hover {
   background: color-mix(in oklch, var(--lf-brand) 88%, black);
-  box-shadow: 0 2px 4px oklch(0.3 0.05 24 / 0.14),
+  box-shadow:
+    0 2px 4px oklch(0.3 0.05 24 / 0.14),
     0 8px 20px oklch(0.39 0.13 24 / 0.24);
   transform: translateY(-1px);
 }
@@ -3822,8 +3824,12 @@ img {
   font-size: 13px;
   font-weight: 650;
   box-shadow: var(--lf-shadow-sm);
-  transition: border-color 0.18s ease, background-color 0.18s ease,
-    color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.12s ease;
 }
 
 .lf-segmented button:active,
@@ -3839,7 +3845,8 @@ img {
 }
 
 .lf-segmented button.is-active {
-  box-shadow: 0 1px 2px oklch(0.39 0.13 24 / 0.1),
+  box-shadow:
+    0 1px 2px oklch(0.39 0.13 24 / 0.1),
     0 4px 12px oklch(0.39 0.13 24 / 0.12);
 }
 
@@ -4249,7 +4256,9 @@ img {
   background: var(--lf-surface);
   color: var(--lf-muted);
   box-shadow: var(--lf-shadow-sm);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .lf-search-box:focus-within {
@@ -4304,7 +4313,9 @@ img {
   background: var(--lf-surface);
   color: var(--lf-ink);
   font-size: 15px;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .lf-field input:focus,
@@ -4601,7 +4612,9 @@ button.lf-meta-distance--action:disabled {
   cursor: pointer;
   text-align: left;
   box-shadow: var(--lf-shadow-sm);
-  transition: box-shadow 0.18s ease, transform 0.18s ease,
+  transition:
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
     background-color 0.18s ease;
 }
 
@@ -4790,7 +4803,9 @@ button.lf-meta-distance--action:disabled {
   font-weight: 750;
   cursor: pointer;
   box-shadow: var(--lf-shadow-sm);
-  transition: box-shadow 0.18s ease, transform 0.18s ease;
+  transition:
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
 }
 
 .lf-install-banner__cta:hover {
@@ -4817,7 +4832,9 @@ button.lf-meta-distance--action:disabled {
 
 .lf-install-fade-enter-active,
 .lf-install-fade-leave-active {
-  transition: transform 0.24s ease, opacity 0.24s ease;
+  transition:
+    transform 0.24s ease,
+    opacity 0.24s ease;
 }
 
 .lf-install-fade-enter-from,

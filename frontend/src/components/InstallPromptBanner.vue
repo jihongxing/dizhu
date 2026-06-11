@@ -7,7 +7,12 @@ const { showBanner, isIosGuide, promptInstall, dismiss } = useInstallPrompt();
 
 <template>
   <Transition name="lf-install-fade">
-    <div v-if="showBanner" class="lf-install-banner" role="dialog" aria-label="安装到主屏幕">
+    <div
+      v-if="showBanner"
+      class="lf-install-banner"
+      role="dialog"
+      aria-label="安装到主屏幕"
+    >
       <span class="lf-install-banner__icon">
         <AppIcon name="plus" :size="20" />
       </span>

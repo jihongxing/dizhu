@@ -19,15 +19,16 @@ function isStandalone(): boolean {
     return true;
   }
   // iOS Safari exposes navigator.standalone instead of display-mode.
-  return (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return (
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
 }
 
 function isIos(): boolean {
   const ua = navigator.userAgent;
   const iosDevice = /iphone|ipad|ipod/i.test(ua);
   // iPadOS 13+ reports as Mac; detect via touch points.
-  const iPadOs =
-    /macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+  const iPadOs = /macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
   return iosDevice || iPadOs;
 }
 

@@ -172,7 +172,9 @@ onMounted(() => {
 
     <div v-else-if="items.length === 0" class="lf-empty">
       <strong>还没有找到匹配条目</strong>
-      <p>可以换成城市、区域或店铺名。已知菜名只是辅助路径，主要入口仍是位置。</p>
+      <p>
+        可以换成城市、区域或店铺名。已知菜名只是辅助路径，主要入口仍是位置。
+      </p>
     </div>
 
     <template v-else>

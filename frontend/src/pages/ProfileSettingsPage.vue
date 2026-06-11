@@ -193,7 +193,9 @@ onMounted(async () => {
       </div>
     </section>
 
-    <p v-if="error" class="lf-form-message lf-form-message--error">{{ error }}</p>
+    <p v-if="error" class="lf-form-message lf-form-message--error">
+      {{ error }}
+    </p>
     <p v-if="success" class="lf-form-message">{{ success }}</p>
   </section>
 </template>

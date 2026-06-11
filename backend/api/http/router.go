@@ -224,6 +224,7 @@ func NewRouter(appDeps Dependencies) http.Handler {
 		mux,
 		middleware.RequestID(),
 		middleware.Recover(appDeps.Logger),
+		middleware.MaxBodyBytes(appDeps.Config.MaxBodyBytes),
 		middleware.CORS(appDeps.Config.AllowedOrigins),
 		middleware.RequestLog(appDeps.Logger),
 		middleware.Auth(appDeps.Config),

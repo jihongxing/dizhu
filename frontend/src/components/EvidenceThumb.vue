@@ -64,7 +64,12 @@ const placeholderStyle = computed(() => {
       decoding="async"
       @error="failed = true"
     />
-    <div v-else class="lf-thumb__placeholder" :style="placeholderStyle" aria-hidden="true">
+    <div
+      v-else
+      class="lf-thumb__placeholder"
+      :style="placeholderStyle"
+      aria-hidden="true"
+    >
       <span>{{ initial }}</span>
     </div>
     <span v-if="verified && showImage" class="lf-thumb__badge">实拍</span>

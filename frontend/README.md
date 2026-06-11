@@ -4,19 +4,19 @@
 
 ## 页面
 
-| 路由 | 页面 |
-|---|---|
-| `/` | 城市当季美食首页 |
-| `/regions/:regionId` | 指定城市 |
-| `/search` | 搜索 |
-| `/foods/:foodId` | 食物详情 |
-| `/shops/:shopId` | 店铺详情 |
-| `/evidence` | 近期证据 |
-| `/evidence/new` | 提交证据 |
-| `/profile` | 个人中心 |
-| `/profile/saved` | 收藏列表 |
-| `/profile/subscriptions` | 订阅列表 |
-| `/profile/settings` | 偏好设置 |
+| 路由                     | 页面             |
+| ------------------------ | ---------------- |
+| `/`                      | 城市当季美食首页 |
+| `/regions/:regionId`     | 指定城市         |
+| `/search`                | 搜索             |
+| `/foods/:foodId`         | 食物详情         |
+| `/shops/:shopId`         | 店铺详情         |
+| `/evidence`              | 近期证据         |
+| `/evidence/new`          | 提交证据         |
+| `/profile`               | 个人中心         |
+| `/profile/saved`         | 收藏列表         |
+| `/profile/subscriptions` | 订阅列表         |
+| `/profile/settings`      | 偏好设置         |
 
 ## 本地运行
 

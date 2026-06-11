@@ -142,10 +142,19 @@ onMounted(() => {
         v-for="item in items"
         :key="item.id"
         class="lf-evidence-row"
-        :to="item.food ? `/foods/${item.food.id}` : item.shop ? `/shops/${item.shop.id}` : '/'"
+        :to="
+          item.food
+            ? `/foods/${item.food.id}`
+            : item.shop
+              ? `/shops/${item.shop.id}`
+              : '/'
+        "
       >
         <div class="lf-discovery-row__head">
-          <span class="lf-status-pill" :data-status="item.status || item.verification_status">
+          <span
+            class="lf-status-pill"
+            :data-status="item.status || item.verification_status"
+          >
             {{ leadTypeLabel(item.lead_type) }}
           </span>
           <span>{{ relativeTime(item.created_at) }}</span>

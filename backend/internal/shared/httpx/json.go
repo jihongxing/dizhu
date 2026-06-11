@@ -33,7 +33,11 @@ func ReadJSON(r *http.Request, target any) *apperror.Error {
 		if errors.Is(err, io.EOF) {
 			return apperror.New(http.StatusBadRequest, "INVALID_ARGUMENT", "request body is required")
 		}
-		return apperror.New(http.StatusBadRequest, "INVALID_ARGUMENT", err.Error())
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			return apperror.New(http.StatusRequestEntityTooLarge, "PAYLOAD_TOO_LARGE", "request body is too large")
+		}
+		return apperror.New(http.StatusBadRequest, "INVALID_ARGUMENT", "request body is not valid JSON")
 	}
 
 	return nil

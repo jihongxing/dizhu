@@ -222,7 +222,8 @@ async function certifyShop() {
     certification.value = result;
     shop.value.certification_status = result.status;
     shop.value.certified_until = result.expires_at;
-    actionMessage.value = "认证成功！店铺已获得官方身份标识，并可发布官方上新。";
+    actionMessage.value =
+      "认证成功！店铺已获得官方身份标识，并可发布官方上新。";
   } catch {
     actionError.value = "认证失败，请稍后再试。";
   } finally {
@@ -316,14 +317,21 @@ watch(
           </button>
         </div>
 
-        <div v-if="shop.certification_status !== 'certified'" class="lf-action-row">
+        <div
+          v-if="shop.certification_status !== 'certified'"
+          class="lf-action-row"
+        >
           <button
             class="lf-secondary-button"
             type="button"
             :disabled="actionLoading !== null"
             @click="certifyShop"
           >
-            {{ actionLoading === "certify" ? "认证中..." : "申请认证店主 · ¥360/年" }}
+            {{
+              actionLoading === "certify"
+                ? "认证中..."
+                : "申请认证店主 · ¥360/年"
+            }}
           </button>
         </div>
 
@@ -384,13 +392,17 @@ watch(
                   {{ supplyLabel(item.current_supply_status) }}
                 </span>
               </div>
-              <p>{{ item.dish_evaluation_summary || item.food.local_reason }}</p>
+              <p>
+                {{ item.dish_evaluation_summary || item.food.local_reason }}
+              </p>
               <p v-if="item.authenticity_note" class="lf-muted-line">
                 {{ item.authenticity_note }}
               </p>
               <div class="lf-meta-row">
                 <span>{{ signatureLabel(item.signature_level) }}</span>
-                <span v-if="item.evidence_count">评价 {{ item.evidence_count }} 条</span>
+                <span v-if="item.evidence_count"
+                  >评价 {{ item.evidence_count }} 条</span
+                >
                 <span v-if="item.repeat_visit_count">
                   复访 {{ item.repeat_visit_count }} 次
                 </span>
@@ -462,7 +474,11 @@ watch(
             <span>最近确认</span>
             <strong>{{ relativeTime(shop.last_verified_at) }}</strong>
           </div>
-          <div v-if="shop.certification_status === 'certified' && shop.certified_until">
+          <div
+            v-if="
+              shop.certification_status === 'certified' && shop.certified_until
+            "
+          >
             <span>认证到期</span>
             <strong>{{ expiryLabel(shop.certified_until) }}</strong>
           </div>

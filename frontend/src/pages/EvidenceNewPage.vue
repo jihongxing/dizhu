@@ -66,8 +66,14 @@ const selectedRegionName = computed(
   () => regions.value.find((r) => r.id === regionId.value)?.name ?? "苏州"
 );
 
-const { distanceLabel, locating, denied, requestLocation, userPosition, rankRegionsByDistance } =
-  useGeolocation();
+const {
+  distanceLabel,
+  locating,
+  denied,
+  requestLocation,
+  userPosition,
+  rankRegionsByDistance
+} = useGeolocation();
 
 const rankedRegions = computed(() => rankRegionsByDistance(regions.value));
 
@@ -119,7 +125,10 @@ async function loadRegions() {
   try {
     const response = await listRegions();
     regions.value = response.items;
-    if (response.items.length > 0 && !response.items.find((r) => r.id === regionId.value)) {
+    if (
+      response.items.length > 0 &&
+      !response.items.find((r) => r.id === regionId.value)
+    ) {
       regionId.value = response.items[0].id;
     }
   } catch {
@@ -227,7 +236,9 @@ onMounted(() => {
     <section class="lf-detail-hero">
       <span class="lf-status-pill" data-status="available">真实到店</span>
       <h1>发布真实评价</h1>
-      <p>评价会绑定城市、食物、店铺和到店时间，并同步更新这家店当前供应状态。</p>
+      <p>
+        评价会绑定城市、食物、店铺和到店时间，并同步更新这家店当前供应状态。
+      </p>
     </section>
 
     <div v-if="regionsLoading || loading" class="lf-stack">
@@ -251,7 +262,9 @@ onMounted(() => {
       </label>
 
       <div v-if="showCityPicker" class="lf-city-picker lf-city-picker--inline">
-        <p v-if="locating" class="lf-muted-line">正在定位，稍后为你推荐最近城市…</p>
+        <p v-if="locating" class="lf-muted-line">
+          正在定位，稍后为你推荐最近城市…
+        </p>
         <p v-else-if="denied" class="lf-muted-line">
           定位被拒，开启系统定位后可推荐离你最近的城市。
         </p>

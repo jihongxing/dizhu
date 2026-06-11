@@ -347,7 +347,13 @@ watch(
             @click="toggleDistanceSort"
           >
             <AppIcon name="locate" :size="14" />
-            {{ locating ? "定位中…" : sortByDistance && userPosition ? "按距离排序中" : "按距离排序" }}
+            {{
+              locating
+                ? "定位中…"
+                : sortByDistance && userPosition
+                  ? "按距离排序中"
+                  : "按距离排序"
+            }}
           </button>
         </div>
         <p v-if="denied" class="lf-muted-line">
@@ -401,7 +407,9 @@ watch(
                   复访 {{ candidate.repeat_visit_count }} 次
                 </span>
                 <span>最近 {{ relativeTime(candidate.latest_status_at) }}</span>
-                <span>{{ touristRiskLabel(candidate.shop.tourist_risk_level) }}</span>
+                <span>{{
+                  touristRiskLabel(candidate.shop.tourist_risk_level)
+                }}</span>
               </div>
               <div v-if="candidate.risk_tags.length" class="lf-meta-row">
                 <span v-for="tag in candidate.risk_tags" :key="tag">

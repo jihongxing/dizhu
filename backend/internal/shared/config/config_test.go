@@ -47,13 +47,33 @@ func TestValidateRuntimeRejectsProductionSystemInfoExposure(t *testing.T) {
 	}
 }
 
-func TestValidateRuntimeAllowsCompleteProductionConfig(t *testing.T) {
+func TestValidateRuntimeRequiresExplicitAllowedOrigins(t *testing.T) {
 	cfg := Config{
 		Env:              "production",
 		PostgresDSN:      "postgres://user:password@db:5432/dianzhu?sslmode=require",
 		UserTokens:       map[string]int64{"user-token": 101},
 		AdminToken:       "admin-token",
 		ExposeSystemInfo: false,
+		// AllowedOriginsExplicit left false: production must not fall back to localhost CORS.
+	}
+
+	err := cfg.ValidateRuntime()
+	if err == nil {
+		t.Fatal("expected production config without explicit allowed origins to fail")
+	}
+	if !strings.Contains(err.Error(), "APP_ALLOWED_ORIGINS") {
+		t.Fatalf("expected error to mention APP_ALLOWED_ORIGINS, got %q", err.Error())
+	}
+}
+
+func TestValidateRuntimeAllowsCompleteProductionConfig(t *testing.T) {
+	cfg := Config{
+		Env:                    "production",
+		PostgresDSN:            "postgres://user:password@db:5432/dianzhu?sslmode=require",
+		UserTokens:             map[string]int64{"user-token": 101},
+		AdminToken:             "admin-token",
+		ExposeSystemInfo:       false,
+		AllowedOriginsExplicit: true,
 	}
 
 	if err := cfg.ValidateRuntime(); err != nil {

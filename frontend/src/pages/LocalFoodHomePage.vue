@@ -20,9 +20,7 @@ import type {
 
 const STORAGE_KEY = "lf_current_region_id";
 const stored = localStorage.getItem(STORAGE_KEY);
-const currentRegionId = ref<number>(
-  stored ? Number(stored) : 310500
-);
+const currentRegionId = ref<number>(stored ? Number(stored) : 310500);
 
 const region = ref<RegionItem | null>(null);
 const regions = ref<RegionItem[]>([]);
@@ -70,8 +68,15 @@ const availableCount = computed(
 
 const discoveryCount = computed(() => discoveryLeads.value.length);
 
-const { distanceTo, distanceLabel, locating, denied, requestLocation, userPosition, rankRegionsByDistance } =
-  useGeolocation();
+const {
+  distanceTo,
+  distanceLabel,
+  locating,
+  denied,
+  requestLocation,
+  userPosition,
+  rankRegionsByDistance
+} = useGeolocation();
 
 const rankedRegions = computed(() => rankRegionsByDistance(regions.value));
 
@@ -189,12 +194,13 @@ async function loadHome() {
   loading.value = true;
   error.value = "";
   try {
-    const [regionResponse, regionsResponse, foodResponse, discoveryResponse] = await Promise.all([
-      getRegion(currentRegionId.value),
-      listRegions(),
-      listRegionFoods(currentRegionId.value),
-      listDiscoveryLeads({ regionId: currentRegionId.value, limit: 3 })
-    ]);
+    const [regionResponse, regionsResponse, foodResponse, discoveryResponse] =
+      await Promise.all([
+        getRegion(currentRegionId.value),
+        listRegions(),
+        listRegionFoods(currentRegionId.value),
+        listDiscoveryLeads({ regionId: currentRegionId.value, limit: 3 })
+      ]);
     region.value = regionResponse;
     regions.value = regionsResponse.items;
     discoveryLeads.value = discoveryResponse.items;
@@ -225,7 +231,11 @@ onMounted(() => {
         </button>
         <p class="lf-topbar__summary">{{ citySummary }}</p>
       </div>
-      <RouterLink class="lf-icon-button" to="/search" aria-label="选择位置或搜索">
+      <RouterLink
+        class="lf-icon-button"
+        to="/search"
+        aria-label="选择位置或搜索"
+      >
         <AppIcon name="search" :size="20" />
       </RouterLink>
     </header>
@@ -238,11 +248,19 @@ onMounted(() => {
       @click="requestLocation"
     >
       <AppIcon name="locate" :size="16" />
-      <span>{{ locating ? "正在定位…" : denied ? "定位被拒，点此重试以显示距离" : "开启定位，按距离看哪家最近" }}</span>
+      <span>{{
+        locating
+          ? "正在定位…"
+          : denied
+            ? "定位被拒，点此重试以显示距离"
+            : "开启定位，按距离看哪家最近"
+      }}</span>
     </button>
 
     <div v-if="showCityPicker" class="lf-city-picker">
-      <p v-if="locating" class="lf-muted-line">正在定位，稍后为你推荐最近城市…</p>
+      <p v-if="locating" class="lf-muted-line">
+        正在定位，稍后为你推荐最近城市…
+      </p>
       <p v-else-if="denied" class="lf-muted-line">
         定位被拒，开启系统定位后可推荐离你最近的城市。
       </p>
@@ -321,7 +339,10 @@ onMounted(() => {
             <span>{{ categoryLabel(heroFood.category) }}</span>
             <span>{{ seasonText(heroFood) }}</span>
             <span>{{ heroFood.shop_candidates.length }} 家店</span>
-            <span>最近 {{ relativeTime(heroFood.supply_summary.latest_status_at) }}</span>
+            <span
+              >最近
+              {{ relativeTime(heroFood.supply_summary.latest_status_at) }}</span
+            >
           </div>
           <RouterLink class="lf-primary-button" :to="`/foods/${heroFood.id}`">
             查看去哪吃
@@ -332,7 +353,10 @@ onMounted(() => {
       <section class="lf-section">
         <div class="lf-section__head">
           <h2>按状态看这个地方</h2>
-          <span>{{ visibleFoods.length }} 个条目 · {{ availableCount }} 个今日可吃</span>
+          <span
+            >{{ visibleFoods.length }} 个条目 ·
+            {{ availableCount }} 个今日可吃</span
+          >
         </div>
         <div class="lf-segmented" aria-label="供应状态">
           <button
@@ -372,10 +396,7 @@ onMounted(() => {
             </div>
             <p>{{ food.description }}</p>
             <div class="lf-meta-row">
-              <span
-                v-if="nearestShopDistance(food)"
-                class="lf-meta-distance"
-              >
+              <span v-if="nearestShopDistance(food)" class="lf-meta-distance">
                 <AppIcon name="locate" :size="13" />
                 最近 {{ nearestShopDistance(food) }}
               </span>
@@ -398,17 +419,27 @@ onMounted(() => {
           <RouterLink to="/discover">查看全部</RouterLink>
         </div>
         <p class="lf-body-copy">
-          {{ discoveryCount }} 条新线索来自真实到店记录，用来判断新菜、新店和供应状态。
+          {{ discoveryCount }}
+          条新线索来自真实到店记录，用来判断新菜、新店和供应状态。
         </p>
         <div class="lf-evidence-list">
           <RouterLink
             v-for="item in discoveryLeads"
             :key="item.id"
             class="lf-evidence-row"
-            :to="item.food ? `/foods/${item.food.id}` : item.shop ? `/shops/${item.shop.id}` : '/discover'"
+            :to="
+              item.food
+                ? `/foods/${item.food.id}`
+                : item.shop
+                  ? `/shops/${item.shop.id}`
+                  : '/discover'
+            "
           >
             <div class="lf-discovery-row__head">
-              <span class="lf-status-pill" :data-status="item.status || item.verification_status">
+              <span
+                class="lf-status-pill"
+                :data-status="item.status || item.verification_status"
+              >
                 {{ leadTypeLabel(item.lead_type) }}
               </span>
               <span>{{ relativeTime(item.created_at) }}</span>

@@ -18,13 +18,18 @@ type Config struct {
 	WriteTimeout     time.Duration
 	ShutdownTimeout  time.Duration
 	AllowedOrigins   []string
-	PostgresDSN      string
-	RedisAddr        string
-	RedisPassword    string
-	RedisDB          int
-	UserTokens       map[string]int64
-	AdminToken       string
-	ExposeSystemInfo bool
+	// AllowedOriginsExplicit is true when APP_ALLOWED_ORIGINS was set, as
+	// opposed to falling back to the localhost defaults. Strict environments
+	// must set it explicitly so production never silently runs on localhost CORS.
+	AllowedOriginsExplicit bool
+	MaxBodyBytes           int64
+	PostgresDSN            string
+	RedisAddr              string
+	RedisPassword          string
+	RedisDB                int
+	UserTokens             map[string]int64
+	AdminToken             string
+	ExposeSystemInfo       bool
 }
 
 func Load() Config {
@@ -47,13 +52,15 @@ func Load() Config {
 			"http://localhost:4174",
 			"null",
 		}),
-		PostgresDSN:      strings.TrimSpace(os.Getenv("POSTGRES_DSN")),
-		RedisAddr:        strings.TrimSpace(os.Getenv("REDIS_ADDR")),
-		RedisPassword:    os.Getenv("REDIS_PASSWORD"),
-		RedisDB:          getIntEnv("REDIS_DB", 0),
-		UserTokens:       getUserTokenEnv("APP_USER_TOKENS"),
-		AdminToken:       strings.TrimSpace(os.Getenv("APP_ADMIN_TOKEN")),
-		ExposeSystemInfo: getBoolEnv("APP_EXPOSE_SYSTEM_INFO", !IsStrictEnv(env)),
+		AllowedOriginsExplicit: strings.TrimSpace(os.Getenv("APP_ALLOWED_ORIGINS")) != "",
+		MaxBodyBytes:           getInt64Env("APP_MAX_BODY_BYTES", 1<<20),
+		PostgresDSN:            strings.TrimSpace(os.Getenv("POSTGRES_DSN")),
+		RedisAddr:              strings.TrimSpace(os.Getenv("REDIS_ADDR")),
+		RedisPassword:          os.Getenv("REDIS_PASSWORD"),
+		RedisDB:                getIntEnv("REDIS_DB", 0),
+		UserTokens:             getUserTokenEnv("APP_USER_TOKENS"),
+		AdminToken:             strings.TrimSpace(os.Getenv("APP_ADMIN_TOKEN")),
+		ExposeSystemInfo:       getBoolEnv("APP_EXPOSE_SYSTEM_INFO", !IsStrictEnv(env)),
 	}
 }
 
@@ -80,6 +87,9 @@ func (cfg Config) ValidateRuntime() error {
 	}
 	if strings.TrimSpace(cfg.AdminToken) == "" {
 		missing = append(missing, "APP_ADMIN_TOKEN")
+	}
+	if !cfg.AllowedOriginsExplicit {
+		missing = append(missing, "APP_ALLOWED_ORIGINS")
 	}
 	if cfg.ExposeSystemInfo {
 		missing = append(missing, "APP_EXPOSE_SYSTEM_INFO=false")
@@ -121,6 +131,20 @@ func getIntEnv(key string, fallback int) int {
 
 	parsed, err := strconv.Atoi(value)
 	if err != nil {
+		return fallback
+	}
+
+	return parsed
+}
+
+func getInt64Env(key string, fallback int64) int64 {
+	value := strings.TrimSpace(os.Getenv(key))
+	if value == "" {
+		return fallback
+	}
+
+	parsed, err := strconv.ParseInt(value, 10, 64)
+	if err != nil || parsed <= 0 {
 		return fallback
 	}
 

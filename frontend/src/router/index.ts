@@ -61,6 +61,11 @@ const router = createRouter({
       path: "/profile/settings",
       name: "profile-settings",
       component: () => import("@/pages/ProfileSettingsPage.vue")
+    },
+    {
+      path: "/:pathMatch(.*)*",
+      name: "not-found",
+      component: () => import("@/pages/NotFoundPage.vue")
     }
   ]
 });

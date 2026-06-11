@@ -219,6 +219,69 @@ func TestLocalFoodSavedItemsAndSubscriptions(t *testing.T) {
 	}
 }
 
+func TestEvidenceRejectsOversizedBody(t *testing.T) {
+	router := testRouterWithConfig(config.Config{
+		Name:           "dianzhu-api",
+		Version:        "test",
+		Env:            "test",
+		Port:           "8082",
+		AllowedOrigins: []string{"http://127.0.0.1:5174"},
+		MaxBodyBytes:   512,
+	})
+
+	oversized := make([]byte, 4096)
+	for i := range oversized {
+		oversized[i] = 'a'
+	}
+	payload := map[string]any{
+		"hunter_id": 8001,
+		"reason":    string(oversized),
+	}
+	raw, err := json.Marshal(payload)
+	if err != nil {
+		t.Fatalf("marshal payload: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/evidence", bytes.NewReader(raw))
+	req.Header.Set("Content-Type", "application/json")
+	rr := httptest.NewRecorder()
+	router.ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("expected 413 for oversized body, got %d %s", rr.Code, rr.Body.String())
+	}
+
+	var result map[string]any
+	if err := json.Unmarshal(rr.Body.Bytes(), &result); err != nil {
+		t.Fatalf("decode error response: %v", err)
+	}
+	if code, _ := result["code"].(string); code != "PAYLOAD_TOO_LARGE" {
+		t.Fatalf("expected PAYLOAD_TOO_LARGE code, got %#v", result)
+	}
+}
+
+func TestEvidenceRejectsMalformedJSONWithoutLeakingInternals(t *testing.T) {
+	router := testRouter()
+
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/evidence", bytes.NewReader([]byte("{not valid json")))
+	req.Header.Set("Content-Type", "application/json")
+	rr := httptest.NewRecorder()
+	router.ServeHTTP(rr, req)
+
+	if rr.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for malformed JSON, got %d %s", rr.Code, rr.Body.String())
+	}
+
+	var result map[string]any
+	if err := json.Unmarshal(rr.Body.Bytes(), &result); err != nil {
+		t.Fatalf("decode error response: %v", err)
+	}
+	message, _ := result["message"].(string)
+	if message != "request body is not valid JSON" {
+		t.Fatalf("expected generic message, got %#v", result)
+	}
+}
+
 func testRouter() http.Handler {
 	return testRouterWithConfig(config.Config{
 		Name:             "dianzhu-api",

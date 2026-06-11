@@ -24,4 +24,4 @@
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-默认后端：`http://127.0.0.1:8082`
+默认通过 vite 代理转发 `/api` 到后端 `http://127.0.0.1:8080`（与后端 `APP_PORT` 默认值一致）。如后端跑在其他地址，设置 `VITE_API_PROXY_TARGET`。

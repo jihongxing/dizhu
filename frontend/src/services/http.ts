@@ -7,7 +7,7 @@ export class HttpError extends Error {
   }
 }
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8082";
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "";
 const apiUserToken = import.meta.env.VITE_API_USER_TOKEN || "";
 
 export async function fetchJson<T>(
